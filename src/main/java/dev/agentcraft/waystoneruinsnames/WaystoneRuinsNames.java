@@ -68,6 +68,7 @@ public class WaystoneRuinsNames {
         register("theme_nether", NETHER);
         register("theme_end", END);
         register("the_origin", ORIGIN);
+        dev.agentcraft.waystoneruins.Roads.listen();
         Balm.getEvents().onEvent(GenerateWaystoneNameEvent.class, this::onGenerateName);
     }
 

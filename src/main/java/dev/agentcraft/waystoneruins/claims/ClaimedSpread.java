@@ -23,6 +23,9 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  * is decoded. The scaled values go into the inherited fields, so Structurify's hooks still act on top of them (its
  * per-set overrides replace them, its global modifier multiplies them). The codec keeps writing the authored values.
  *
+ * 1.20.1: baseAccepts() gives {@link Claims} the vanilla answer without the claim, so it can look at the cheap parts
+ * of a neighbour's answer before the expensive ones. isStructureChunk itself is unchanged.
+ *
  * Minecraft is referenced by SRG name (production mappings, Forge 1.20.1):
  *   m_227041_ StructurePlacement.placementCodec   m_255071_ StructurePlacement.isStructureChunk
  *   m_203443_ StructurePlacement.type              m_205003_/m_205004_/m_205005_ spacing/separation/spreadType
@@ -106,6 +109,11 @@ public class ClaimedSpread extends RandomSpreadStructurePlacement {
     @Override
     public boolean m_255071_(ChunkGeneratorStructureState state, int x, int z) {
         return super.m_255071_(state, x, z) && !Claims.blocked(this, state, x, z);
+    }
+
+    /** The vanilla random_spread answer for this chunk (grid cell, frequency, exclusion zone), without the claim. */
+    public final boolean baseAccepts(ChunkGeneratorStructureState state, int x, int z) {
+        return super.m_255071_(state, x, z);
     }
 
     @Override

@@ -1,0 +1,19 @@
+{
+  "change": [
+    "barrow_default",
+    "barrow_frozen",
+    "courtyard_sanctum_default",
+    "courtyard_sanctum_frozen",
+    "courtyard_sanctum_mossy",
+    "courtyard_sanctum_red",
+    "courtyard_sanctum_sandy",
+    "merchant_karum_babylon",
+    "void_belfry_end"
+  ],
+  "remove": [
+    "drakkar_shed_viking",
+    "step_pyramid_red",
+    "waybuilder_workshop_default",
+    "wine_villa_greek"
+  ]
+}

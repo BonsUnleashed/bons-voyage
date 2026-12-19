@@ -39,7 +39,7 @@ NETHER = dict(NETHER, **d2.NETHER2, **d3.NETHER3)
 END = dict(END, **d2.END2, **d3.END3)
 DEFAULT_GRAND_EXTRA = dict(d3.DEFAULT_GRAND3)
 
-VERSION = "1.20.0"
+VERSION = "1.21.0-beta.1"
 NS = "waystone_ruins"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGE = os.path.join(ROOT, "stage")
@@ -803,6 +803,8 @@ def build_template(dname, fn, theme, kind, struct_dir, expect_waystone=True,
         attach_hidden_room(b, hidden=hidden)
     from exploration import apply as improve_exploration
     improve_exploration(b)
+    from nexus import apply as adjust_nexus
+    adjust_nexus(b)
     if kind in ("surface", "sunken") and ground == 2:
         b.underpin()                                   # basement designs self-support
     if kind == "surface":
@@ -1168,6 +1170,8 @@ side="BOTH"
 ''')
     with open(os.path.join(STAGE, "META-INF", "MANIFEST.MF"), "w", encoding="utf-8", newline="\n") as f:
         f.write("Manifest-Version: 1.0\n")
+    from crossings import emit as add_crossings
+    add_crossings(data, SATELLITE_THEMES)
     make_logo(os.path.join(STAGE, "pack.png"))
 
     # ---- cross-reference validation

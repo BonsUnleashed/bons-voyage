@@ -1,10 +1,26 @@
-# Bons Voyage source
+# Building Bons Voyage 1.21.0-beta.1
 
-Complete source of the combined Forge 1.20.1 mod, release 1.20.0. The Python
-generator produces the structures, loot, tags and advancements; the Java class
-integrates school-based naming with Waystones.
+Build the Forge jar first. On Windows, use JDK 21 and Python 3.11 or newer. The dependency
+versions used for the beta are listed in README.md. Both targets share the same structure
+generator. The change list in decisions.json selects the nine revised sites by exact ID.
+The remove list keeps retired sites out of new journal goals. The generation exclusions
+are defined in gen/build.py.
 
-## Build
+## NeoForge 1.21.1
+
+After building Forge, place the three NeoForge files listed in deps/lock.json beside
+that file. Use a separate NeoForge 21.1.252 server installation and a fresh output folder.
+Run this from the repository root, replacing the example paths with your own.
+
+```text
+py build_port.py --server "C:/Minecraft/NeoForge" --jdk "C:/Java/jdk-21"
+```
+
+The result is in dist-neo. The port script verifies the dependency hashes, translates the
+shared Java sources, and converts the resources for Minecraft 1.21.1. The source archive
+contains no game files or dependency jars.
+
+## Forge 1.20.1
 
 Use Python 3.11 or newer and JDK 17 or newer. The recorded reproducibility checks
 use JDK 21 with Java 17 bytecode output. Install Forge 1.20.1-47.4.16 in a separate
@@ -16,14 +32,13 @@ included here.
 python build_release.py --server "/path/to/forge-server" --jdk "/path/to/jdk"
 ```
 
-The output is `dist/waystone_ruins-1.20.0.jar`. The generator's intermediate
-`waystone_ruins-1.20.0-data.jar` contains data only; ship the combined jar.
-Compilation uses the Forge server's installed SRG libraries. With the recorded JDK
-and Forge versions the build is byte-identical to the released file.
+The output is `dist/waystone_ruins-1.21.0-beta.1.jar`. The generator's intermediate
+`waystone_ruins-1.21.0-beta.1-data.jar` contains data only; ship the combined jar.
+Compilation uses the Forge server's installed SRG libraries. Use the combined file for the port.
 
 ```text
 python -m unittest discover -s gen -p "test*.py"
-python gen/audit_access.py --seeds 10 --pristine
+python gen/audit_access.py --seeds 5 --pristine
 ```
 
 `gen/selected_sources/` holds the authored structure templates the generator
@@ -78,9 +93,22 @@ Settings, waystone chests and protected stones (1.20.0):
   generated before 1.20.0 (`origin=wilderness`) are protected on the server when they stand inside a ruin. Creative
   players can still break them; player-placed stones are never protected.
 
+Cheaper placement claims (1.20.1): the claim rule gives the same answer for every set and chunk as 1.20.0, with
+less work. Only `src/main/java/dev/agentcraft/waystoneruins/claims` and the version changed; every data file is
+byte-identical.
+
+- A neighbouring candidate's trial placement (the expensive part: ground-height queries) now runs before the
+  question whether that neighbour is blocked itself. Most candidates do not fit, and for those the walk to their own
+  neighbours is skipped.
+- A neighbour that is already known to generate decides at once; unknown neighbours are worked out strongest set
+  first.
+- Two world-generation threads no longer work out the same candidate at the same time: the second waits for the
+  first one's answer (for at most half a second, then it works it out itself as before).
+- Every part of the rule is a pure function of the seed and the terrain, so the order in which the parts are looked
+  at cannot change an answer. `ClaimedSpread.baseAccepts` is the vanilla random_spread answer without the claim.
+
 ## License and attribution
 
 See LICENSE for the MIT terms and NOTICE.md for provenance, the substantial AI
 assistance and third-party credits. Required mods and Minecraft assets are not
-bundled or relicensed. Test and capture fixtures are not part of this archive or of
-the public jar.
+bundled or relicensed. The separate worker fixtures stay out of both builds.

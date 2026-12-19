@@ -104,7 +104,7 @@ public final class WaystoneProtection {
         return ruins;
     }
 
-    static boolean insideRuin(ServerLevel level, BlockPos pos) {
+    public static boolean insideRuin(ServerLevel level, BlockPos pos) {
         Set<Structure> ours = ruins(level);
         if (ours.isEmpty()) return false;
         var manager = level.m_215010_();

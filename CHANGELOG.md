@@ -1,3 +1,25 @@
+## Bons Voyage 1.21.0-beta.1 • The Roads Remember
+
+Bring a brush to the next ruin you find. A carved cap above three coloured tiles tells a traveller’s story. Follow it to recover the first page of a much longer journey.
+
+- **Read the roads.** Find milestones from three ages, explore hidden toll offices and piece together five expedition accounts. Your field journal opens a new advancement tab.
+- **Collect the five school seals.** Look in caches and brush loose sand or gravel. The full set earns a decorated pot and a Wayfinder trim template.
+- **Find another crossing.** Use a Chart of the Lost Roads on a ruin waystone. It points to a registered dungeon waystone you haven’t activated. If no suitable destination is known, you keep the chart.
+- **Look for a second entrance.** Crouch and tap the floor with a brush to listen for a ladder or container below.
+- **Revisit nine designs in new terrain.** The Heartlands and Frostlands barrows, five courtyard sanctums, the Court of the Common Exchange and the Belfry of the Lost Signal have new layouts. All 190 active sites keep their placement settings.
+- **Travel and world generation.** The arrival check can move a player out of an obstructed landing. Foundations can bridge short dry gaps. Placement protects existing containers and portal blocks, and neighbouring ruins can reuse placement calculations.
+
+### Choose one file
+
+| Minecraft | Loader | Waystones | Balm | Lithostitched |
+|---|---|---|---|---|
+| 1.20.1 | Forge 47.4.16+ | 14.1.21+ | 7.3.44+ | 1.4.11+ |
+| 1.21.1 | NeoForge 21.1.252+ | 21.1.48+ | 21.0.68+ | 1.4.11+ |
+
+Install the matching file and all three dependencies on the client and server. Explore newly generated chunks to find the new buildings.
+
+**Beta testing** covered dedicated servers on both loaders, including all four rotations of 35 difficult waystone arrivals with the optional chest present and absent. Client play, large modpacks and world upgrades still need testing. Back up your world before trying the beta.
+
 # Bons Voyage 1.20.0
 
 - **A chest at every waystone, if you want one.** Set `enabled = true` under `[waystone_chests]` in `config/bons_voyage-common.toml` and every newly generated ruin gets one chest beside its waystone. The loot comes from vanilla chest tables picked by region (dungeon, mineshaft and ruined portal chests on land, shipwreck chests on river beds, fortress chests in the Nether, End city chests in the End), so items that other mods add to those tables can turn up too. Each list can be edited. Off by default.

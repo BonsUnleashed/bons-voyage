@@ -72,6 +72,13 @@ public final class WaystoneChestProcessor extends StructureProcessor {
     }
 
     @Override
+    public List<StructureTemplate.StructureBlockInfo> m_276976_(net.minecraft.world.level.ServerLevelAccessor level,
+            BlockPos origin, BlockPos pivot, List<StructureTemplate.StructureBlockInfo> raw,
+            List<StructureTemplate.StructureBlockInfo> placed, StructurePlaceSettings settings) {
+        return dev.agentcraft.waystoneruins.Footings.fit(level, raw, placed, settings);
+    }
+
+    @Override
     protected StructureProcessorType<?> m_6953_() {
         return TYPE;
     }
