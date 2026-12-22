@@ -35,7 +35,7 @@ def convert(s):
         s=s.replace(a,b)
     return re.sub(r', bus = EventBusSubscriber.Bus.(GAME|MOD)', '',s)
 def metadata(s):
-    for a,b in [('loaderVersion="[47,)"','loaderVersion="[4,)"'),('mandatory=true','type="required"'),('modId="forge"','modId="neoforge"'),('[47.4.16,)','[21.1.252,)'),('[1.20.1]','[1.21.1]'),('[14.1.21,)','[21.1.48,)'),('[7.3.44,)','[21.0.68,)'),('version="1.21.0-beta.1"','version="1.21.0-beta.1+mc1.21.1"')]:
+    for a,b in [('loaderVersion="[47,)"','loaderVersion="[4,)"'),('mandatory=true','type="required"'),('modId="forge"','modId="neoforge"'),('[47.4.16,)','[21.1.252,)'),('[1.20.1]','[1.21.1]'),('[14.1.21,)','[21.1.48,)'),('[7.3.44,)','[21.0.68,)'),('version="1.21.0-beta.2"','version="1.21.0-beta.2+mc1.21.1"')]:
         s=s.replace(a,b)
     return s
 
@@ -112,7 +112,7 @@ def build(src,forge,libs,binpath,out):
     with zipfile.ZipFile(forge) as z: allfiles=entries(z)
     allfiles['META-INF/neoforge.mods.toml']=mods.encode()
     for f in classes.rglob('*.class'):allfiles[f.relative_to(classes).as_posix()]=f.read_bytes()
-    target=out/'waystone_ruins-neoforge-1.21.0-beta.1+mc1.21.1.jar'
+    target=out/'waystone_ruins-neoforge-1.21.0-beta.2+mc1.21.1.jar'
     with zipfile.ZipFile(target,'w') as z:
         for n,b in sorted(allfiles.items()):z.writestr(zipfile.ZipInfo(n,(2026,12,19,0,0,0)),b,zipfile.ZIP_DEFLATED)
     print('NEO',hashlib.sha256(target.read_bytes()).hexdigest(),flush=True)

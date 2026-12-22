@@ -8,7 +8,7 @@ The Waybuilders are gone. Their waystones still work.
 
 ![A sandstone step pyramid on a beach at sunset, the sun behind its gateway and the waystone inside it](media/step-pyramid-sunset.webp)
 
-**[Try The Roads Remember beta](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.21.0-beta.1)** for Forge 1.20.1 or NeoForge 1.21.1 · [Field guide](Field-guide.md)
+**[Try the 1.21.0 beta](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.21.0-beta.2)** for Forge 1.20.1 or NeoForge 1.21.1
 
 **[Download stable 1.20.0](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.20.0)** for Minecraft 1.20.1 Forge · [Changelog](CHANGELOG.md) · [Build from source](BUILDING.md) · [Watch the trailer](https://github.com/BonsUnleashed/bons-voyage/releases/download/v1.19.3/bons-voyage-trailer.mp4) (103 s, in a 500-mod pack with shaders)
 
@@ -24,8 +24,6 @@ on the sea floor, in the Nether and in the End.
 
 ## What you will find
 
-- **The Roads Remember beta.** Discover hidden toll offices, read roadside inscriptions and chart your next destination.
-
 - **Roadside remains.** Arches, cairns, broken rings, well shrines and watch posts,
   dressed for six kinds of country: temperate, mossy, sandy, frozen, cherry and badlands.
 - **Grand temples.** Great halls, colonnades, pyramids and courts, with hidden rooms
@@ -36,6 +34,8 @@ on the sea floor, in the Nether and in the End.
   the only monster spawners in the mod.
 - **Nether and End ruins**, named in tongues of their own.
 - **The Origin.** The First Waystone, about one in every 1,900-block square of the Overworld.
+- **In the 1.21.0 beta:** sealed toll offices beside some of the larger ruins, a few old expedition
+  books, and charts that turn into a map to another ruin.
 
 ## Five schools
 
@@ -62,10 +62,7 @@ A waystone activated inside a school's ruin takes a name in that school's tongue
 4. **Earn the better chest.** Four tiers: open crypt, curiosity cache, hidden treasury, Waybuilder hoard.
 5. **Activate the stone** and travel with Waystones' normal rules and your own settings.
 
-The beta adds 17 advancements to the original seven. Watch for a carved cap above
-three coloured tiles. Use your brush on the cap to hear a memory of the road, then
-read the tiles in the order the traveller remembers. A seal from each of the five
-schools completes your collection. The [field guide](Field-guide.md) has more clues.
+Seven advancements mark the way, from the first traces to Where the Way Began.
 
 ## Installation
 
@@ -99,13 +96,13 @@ companion is included now, so do not install it separately.
 - **Modded biomes are covered.** The biome lists name more than 400 biomes from over
   twenty biome mods, including Terralith, Biomes O' Plenty, Regions Unexplored,
   Oh The Biomes We've Gone, Atmospheric and Better End, with Forge biome tags as the fallback.
-- **Placement checks.** The beta shares repeated site checks across world generation threads.
+- **Placement checks.** The beta does less work to keep ruins apart while the world generates.
 - **Lighter site checks (1.19.3).** A ruin checks the ground at fewer points while it
   looks for a site, about half as many in fresh terrain, and sits as flat as before.
 - **Removable.** Ruins already generated stay as ordinary blocks and their waystones
   keep working. The mod adds no items, blocks or dimensions.
 - The mod id is `waystone_ruins`. 190 structures take part in generation; four
-  older IDs stay registered so existing worlds load. The beta’s 472 templates include
+  older IDs stay registered so existing worlds load. The beta’s 439 templates include
   variants and attached pieces.
 
 ## Credits

@@ -1,13 +1,28 @@
-## Bons Voyage 1.21.0-beta.1 • The Roads Remember
+## Bons Voyage 1.21.0-beta.2
 
-Bring a brush to the next ruin you find. A carved cap above three coloured tiles tells a traveller’s story. Follow it to recover the first page of a much longer journey.
+The first beta added a journal, a second advancement tab, tile puzzles by the road and a set of seals to collect. Together they felt like a quest log, and that isn't what this mod is for. They are gone. You find ruins because you went looking.
 
-- **Read the roads.** Find milestones from three ages, explore hidden toll offices and piece together five expedition accounts. Your field journal opens a new advancement tab.
-- **Collect the five school seals.** Look in caches and brush loose sand or gravel. The full set earns a decorated pot and a Wayfinder trim template.
-- **Find another crossing.** Use a Chart of the Lost Roads on a ruin waystone. It points to a registered dungeon waystone you haven’t activated. If no suitable destination is known, you keep the chart.
-- **Look for a second entrance.** Crouch and tap the floor with a brush to listen for a ladder or container below.
-- **Revisit nine designs in new terrain.** The Heartlands and Frostlands barrows, five courtyard sanctums, the Court of the Common Exchange and the Belfry of the Lost Signal have new layouts. All 190 active sites keep their placement settings.
-- **Travel and world generation.** The arrival check can move a player out of an obstructed landing. Foundations can bridge short dry gaps. Placement protects existing containers and portal blocks, and neighbouring ruins can reuse placement calculations.
+### Removed since beta 1
+
+- The journal and its 17 advancements. The seven older advancements are unchanged.
+- The posts with coloured tiles, and their puzzles.
+- The five school seals and the rewards tied to them.
+
+### New compared with 1.20.0
+
+- **Nine ruins with new layouts.** The Heartlands and Frostlands barrows, five courtyard sanctums, the Court of the Common Exchange and the Belfry of the Lost Signal.
+- **Toll offices.** Small sealed rooms beside some of the larger ruins, with the same kind of loot as the other hidden rooms.
+- **Expedition books.** Five short accounts that turn up in chests. A few mention where to look for a hidden room.
+- **Charts.** Use a Chart of the Lost Roads on the waystone of a ruin and it becomes a map to the nearest one you haven't activated. It only knows ruins in terrain that already exists. If there is none, you keep the chart.
+- **Knock on the floor.** Inside a ruin, sneak and use a brush on the paving. You hear it when there is a ladder, chest or barrel below.
+- **Safer arrivals.** If the spot in front of a ruin's waystone is blocked, you land on clear ground beside it.
+- **Better footing.** Foundations reach down over short gaps, and ruins leave existing containers and portals alone.
+- **Lighter world generation.** The checks that keep ruins apart do less work.
+- **Minecraft 1.21.1.** There is now a NeoForge build.
+
+### Coming from beta 1
+
+Replace the file. The journal tab disappears, tile posts already in your world stay as plain blocks, and items you picked up stay yours. The first time old areas load, the log may show a few lines with 'Exception loading structure piece'. Those are the removed posts, and the ruins themselves are not affected. This version also fixes sneaking with a brush: suspicious sand and gravel above a hidden chest can be brushed normally.
 
 ### Choose one file
 
@@ -16,9 +31,15 @@ Bring a brush to the next ruin you find. A carved cap above three coloured tiles
 | 1.20.1 | Forge 47.4.16+ | 14.1.21+ | 7.3.44+ | 1.4.11+ |
 | 1.21.1 | NeoForge 21.1.252+ | 21.1.48+ | 21.0.68+ | 1.4.11+ |
 
-Install the matching file and all three dependencies on the client and server. Explore newly generated chunks to find the new buildings.
+Install the matching file and all three dependencies on the client and server. New buildings appear in newly generated chunks.
 
-**Beta testing** covered dedicated servers on both loaders, including all four rotations of 35 difficult waystone arrivals with the optional chest present and absent. Client play, large modpacks and world upgrades still need testing. Back up your world before trying the beta.
+This is a beta. It was tested on dedicated servers for both loaders, including a world made with beta 1. Playing with a client still needs more testing, so back up your world first. 1.20.0 is still the stable version.
+
+Developed with AI assistance. See NOTICE.md for attribution.
+
+# Bons Voyage 1.21.0-beta.1
+
+Withdrawn and replaced by beta 2, which lists what stayed and what was removed.
 
 # Bons Voyage 1.20.0
 

@@ -1,10 +1,10 @@
-# Building Bons Voyage 1.21.0-beta.1
+# Building Bons Voyage 1.21.0-beta.2
 
 Build the Forge jar first. On Windows, use JDK 21 and Python 3.11 or newer. The dependency
 versions used for the beta are listed in README.md. Both targets share the same structure
 generator. The change list in decisions.json selects the nine revised sites by exact ID.
-The remove list keeps retired sites out of new journal goals. The generation exclusions
-are defined in gen/build.py.
+The remove list names the four retired sites. The generation exclusions are defined in
+gen/build.py.
 
 ## NeoForge 1.21.1
 
@@ -32,8 +32,8 @@ included here.
 python build_release.py --server "/path/to/forge-server" --jdk "/path/to/jdk"
 ```
 
-The output is `dist/waystone_ruins-1.21.0-beta.1.jar`. The generator's intermediate
-`waystone_ruins-1.21.0-beta.1-data.jar` contains data only; ship the combined jar.
+The output is `dist/waystone_ruins-1.21.0-beta.2.jar`. The generator's intermediate
+`waystone_ruins-1.21.0-beta.2-data.jar` contains data only; ship the combined jar.
 Compilation uses the Forge server's installed SRG libraries. Use the combined file for the port.
 
 ```text
