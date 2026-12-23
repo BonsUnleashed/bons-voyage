@@ -122,4 +122,13 @@ contributors for the world-generation library. Bons Voyage is an independent add
 | ![The Ishtar Gate below a striped mesa at golden hour](media/ishtar-gate-mesa.webp) | ![A sandstone temple below red cliffs](media/temple-of-ra-cliffs.webp) |
 | ![A round stone tower in snow below white peaks, blossom around it](media/broch-peaks.webp) | ![Sunbeams on the white marble of a nymphaeum](media/nymphaeum-walk.webp) |
 
-The screenshots are unedited game captures from one world inside a 500-mod pack with Complementary Unbound shaders.
+New in the 1.21.0 beta:
+
+| | |
+|---|---|
+| ![A ruined sandstone courtyard at golden hour, tall dune grass on one side and purple wisteria on the other](media/courtyard-dunes-evening.webp) | ![A walled courtyard of red sandstone with a pale waystone in the middle, savanna trees behind it](media/courtyard-badlands-evening.webp) |
+| ![A mossy waystone between tall stone pillars in a dark jungle, vines hanging behind it](media/courtyard-jungle.webp) | ![A ruined stone courtyard covered in snow, a dark spruce forest behind it](media/courtyard-snow.webp) |
+| ![A small stone barrow with four carved pillars and a waystone in a green meadow](media/barrow-meadow.webp) | ![A small stone barrow with snow on its pillars and patches of ice on its floor, on a rocky slope](media/barrow-frostlands.webp) |
+| ![A mud brick trading court with two roofed wings and a pale waystone, in front of striped badlands hills](media/common-exchange-badlands.webp) | ![A small windowless stone building beside a ruined hall in a birch forest](media/toll-office-birches.webp) |
+
+The screenshots are unedited game captures from a 500-mod pack with Complementary Unbound shaders.
