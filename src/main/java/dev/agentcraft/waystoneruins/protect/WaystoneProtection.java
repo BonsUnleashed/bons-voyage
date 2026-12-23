@@ -105,12 +105,21 @@ public final class WaystoneProtection {
     }
 
     public static boolean insideRuin(ServerLevel level, BlockPos pos) {
+        return ruinAt(level, pos) != null;
+    }
+
+    /** The Bons Voyage structure with a piece at pos, or null. */
+    public static Structure ruinAt(ServerLevel level, BlockPos pos) {
         Set<Structure> ours = ruins(level);
-        if (ours.isEmpty()) return false;
+        if (ours.isEmpty()) return null;
         var manager = level.m_215010_();
         for (StructureStart start : manager.m_220477_(new ChunkPos(pos), ours::contains)) {
-            if (start.m_73603_() && manager.m_220497_(pos, start)) return true;
+            if (start.m_73603_() && manager.m_220497_(pos, start)) return start.m_226861_();
         }
-        return false;
+        return null;
+    }
+
+    public static boolean isRuin(ServerLevel level, Structure structure) {
+        return ruins(level).contains(structure);
     }
 }

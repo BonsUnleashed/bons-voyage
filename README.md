@@ -8,13 +8,13 @@ The Waybuilders are gone. Their waystones still work.
 
 ![A sandstone step pyramid on a beach at sunset, the sun behind its gateway and the waystone inside it](media/step-pyramid-sunset.webp)
 
-**[Try the 1.21.0 beta](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.21.0-beta.2)** for Forge 1.20.1 or NeoForge 1.21.1
+**[Try the 1.21.0 beta](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.21.0-beta.3)** for Forge 1.20.1 or NeoForge 1.21.1
 
 **[Download stable 1.20.0](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.20.0)** for Minecraft 1.20.1 Forge · [Changelog](CHANGELOG.md) · [Build from source](BUILDING.md) · [Watch the trailer](https://github.com/BonsUnleashed/bons-voyage/releases/download/v1.19.3/bons-voyage-trailer.mp4) (103 s, in a 500-mod pack with shaders)
 
 Requires Waystones, Balm and Lithostitched. Free, MIT licensed, client and server. Also on CurseForge and Modrinth.
 
-Bons Voyage adds 190 ruins of a lost civilization to Minecraft. Every ruin houses a working [Waystones](https://www.curseforge.com/minecraft/mc-mods/waystones)
+Bons Voyage adds more than 190 ruins of a lost civilization to Minecraft. Every ruin houses a working [Waystones](https://www.curseforge.com/minecraft/mc-mods/waystones)
 waystone. Some stand in the open. Others wait behind sealed doors, under courtyards,
 on the sea floor, in the Nether and in the End.
 
@@ -28,14 +28,16 @@ on the sea floor, in the Nether and in the End.
   dressed for six kinds of country: temperate, mossy, sandy, frozen, cherry and badlands.
 - **Grand temples.** Great halls, colonnades, pyramids and courts, with hidden rooms
   behind seals, hatches and weak walls.
-- **Crypts.** Four underground families: deep, lush, dripstone and sculk.
+- **Crypts.** Four underground families: deep, lush, dripstone and sculk. The beta adds eleven new layouts,
+  among them a walled garden, a cistern and a hall of stone organ pipes.
 - **Sunken and drowned ruins** on ocean floors and river beds.
 - **The great dungeons.** The biggest site of each school, with the deepest vaults and
   the only monster spawners in the mod.
-- **Nether and End ruins**, named in tongues of their own.
+- **Nether and End ruins**, named in tongues of their own. In the beta each of the five Nether lands has a ruin
+  of its own, and End ruins also stand in End biomes added by other mods.
 - **The Origin.** The First Waystone, about one in every 1,900-block square of the Overworld.
 - **In the 1.21.0 beta:** sealed toll offices beside some of the larger ruins, a few old expedition
-  books, and charts that turn into a map to another ruin.
+  books, and charts that turn into a map to a ruin you have not used yet.
 
 ## Five schools
 
@@ -96,14 +98,16 @@ companion is included now, so do not install it separately.
 - **Modded biomes are covered.** The biome lists name more than 400 biomes from over
   twenty biome mods, including Terralith, Biomes O' Plenty, Regions Unexplored,
   Oh The Biomes We've Gone, Atmospheric and Better End, with Forge biome tags as the fallback.
+- **Leave out what you don't like.** In the beta, the `[ruins]` section of `config/bons_voyage-common.toml` has one
+  switch for each culture and kind of ruin, and a list for single ruins.
 - **Placement checks.** The beta does less work to keep ruins apart while the world generates.
 - **Lighter site checks (1.19.3).** A ruin checks the ground at fewer points while it
   looks for a site, about half as many in fresh terrain, and sits as flat as before.
 - **Removable.** Ruins already generated stay as ordinary blocks and their waystones
   keep working. The mod adds no items, blocks or dimensions.
-- The mod id is `waystone_ruins`. 190 structures take part in generation; four
-  older IDs stay registered so existing worlds load. The beta’s 439 templates include
-  variants and attached pieces.
+- The mod id is `waystone_ruins`. 195 structures take part in generation; four
+  older IDs stay registered so existing worlds load. The beta’s 589 templates include
+  variants, mirrored copies and attached pieces.
 
 ## Credits
 
@@ -126,9 +130,15 @@ New in the 1.21.0 beta:
 
 | | |
 |---|---|
+| ![A long hall of pale bone arches in a misty teal valley, blue soul fire at its far end](media/nave-of-ribs.webp) | ![Inside a dark red timber hall with benches along the walls and a fire burning in the middle](media/lodge-crimson-forest.webp) |
+| ![A waystone on dark steps between glowing turquoise trunks, a purple sky behind it](media/grove-warped.webp) | ![A waystone between dark brick kilns, red crystals and red grass around it](media/ember-kilns.webp) |
+| ![A lit waystone in a paved court between tall basalt columns, under a pink Nether sky](media/court-of-columns.webp) | ![A ruined bell tower on purple pillars in a glowing violet and turquoise End jungle](media/belfry-betterend.webp) |
+| ![A small purple temple with a stepped stone roof between orange End trees](media/shard-monastery-betterend.webp) | ![A waystone on a stone platform between candles, in a hall with tall dripstone columns](media/organ-pipes-dripstone.webp) |
+| ![A mossy waystone in a small stone room full of moss, flowering azalea and glow berries](media/walled-garden-lush.webp) | ![The mossy remains of a stone bridge and a waystone under clear river water](media/broken-bridge-river.webp) |
 | ![A ruined sandstone courtyard at golden hour, tall dune grass on one side and purple wisteria on the other](media/courtyard-dunes-evening.webp) | ![A walled courtyard of red sandstone with a pale waystone in the middle, savanna trees behind it](media/courtyard-badlands-evening.webp) |
 | ![A mossy waystone between tall stone pillars in a dark jungle, vines hanging behind it](media/courtyard-jungle.webp) | ![A ruined stone courtyard covered in snow, a dark spruce forest behind it](media/courtyard-snow.webp) |
 | ![A small stone barrow with four carved pillars and a waystone in a green meadow](media/barrow-meadow.webp) | ![A small stone barrow with snow on its pillars and patches of ice on its floor, on a rocky slope](media/barrow-frostlands.webp) |
 | ![A mud brick trading court with two roofed wings and a pale waystone, in front of striped badlands hills](media/common-exchange-badlands.webp) | ![A small windowless stone building beside a ruined hall in a birch forest](media/toll-office-birches.webp) |
 
 The screenshots are unedited game captures from a 500-mod pack with Complementary Unbound shaders.
+The underground rooms were photographed with night vision.

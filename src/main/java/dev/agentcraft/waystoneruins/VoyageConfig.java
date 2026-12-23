@@ -13,11 +13,12 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.apache.logging.log4j.LogManager;
 
 /**
- * Bons Voyage 1.20.0 settings.
+ * Bons Voyage settings.
  *
  * config/bons_voyage-common.toml, read before any world loads:
  *   worldgen.spacing_multiplier  scales every ruin set's spacing, separation and claim radius. It is applied when
  *                                the structure sets are decoded, so Structurify and datapacks still act on top.
+ *   ruins.[group], ruins.disabled  switch a culture, a kind of ruin or a single ruin off (ruins/RuinSwitches; 1.21.0)
  *   waystone_chests.enabled      one chest beside the waystone of every newly generated ruin (default off)
  *   waystone_chests.[realm]      the loot tables such a chest draws from, one picked per chest
  * serverconfig/bons_voyage-server.toml, per world and synced to clients:
@@ -53,6 +54,8 @@ public final class VoyageConfig {
     private static final ForgeConfigSpec.DoubleValue SPACING;
     private static final ForgeConfigSpec.BooleanValue CHESTS;
     private static final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> LOOT = new LinkedHashMap<>();
+    private static final Map<String, ForgeConfigSpec.BooleanValue> RUINS = new LinkedHashMap<>();
+    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> DISABLED;
     private static final ForgeConfigSpec.BooleanValue UNBREAKABLE;
 
     static {
@@ -63,6 +66,16 @@ public final class VoyageConfig {
                         "half as many ruins); 0.75 = closer together. Structurify or datapack settings for the same",
                         "structure sets still apply on top of this.")
                 .defineInRange("spacing_multiplier", 1.0, 0.25, 4.0);
+        b.pop();
+        b.comment("Which ruins generate. false = that kind no longer appears in newly generated chunks; its places go to the",
+                "other ruins of the same kind of land where there are any. Changes apply after the next world load.").push("ruins");
+        for (Map.Entry<String, String> e : dev.agentcraft.waystoneruins.ruins.RuinSwitches.GROUPS.entrySet()) {
+            RUINS.put(e.getKey(), b.comment(e.getValue()).define(e.getKey(), true));
+        }
+        DISABLED = b.comment("Single ruins to switch off, by name. \"tholos\" stops that building everywhere, \"tholos_cherry\" only",
+                        "its version in cherry groves. Typing /locate structure waystone_ruins: in the game lists every name.",
+                        "Example: disabled = [\"ziggurat\", \"step_pyramid_sandy\"]")
+                .defineListAllowEmpty("disabled", List::of, o -> o instanceof String);
         b.pop();
         b.comment("One chest with random loot beside the waystone of every newly generated ruin.").push("waystone_chests");
         CHESTS = b.comment("Off by default.").define("enabled", false);
@@ -90,6 +103,8 @@ public final class VoyageConfig {
 
     private static volatile double spacing = 1.0;
     private static volatile boolean chests = false;
+    private static volatile List<String> offGroups = List.of();
+    private static volatile List<String> offRuins = List.of();
     private static volatile Map<String, List<String>> loot = DEFAULT_LOOT;
     // Off until a server config is loaded or synced: a client never protects a stone its server does not protect.
     private static volatile boolean unbreakable = false;
@@ -119,6 +134,8 @@ public final class VoyageConfig {
                 next.put(e.getKey(), List.copyOf(tables));
             }
             loot = next;
+            offGroups = RUINS.entrySet().stream().filter(e -> !e.getValue().get()).map(Map.Entry::getKey).toList();
+            offRuins = List.copyOf(DISABLED.get());
             LogManager.getLogger("Bons Voyage").info("Bons Voyage settings: spacing multiplier {}, waystone chests {}",
                     spacing, chests ? "on" : "off");
         } else if (config.getSpec() == SERVER_SPEC) {
@@ -128,6 +145,15 @@ public final class VoyageConfig {
 
     public static double spacingMultiplier() {
         return spacing;
+    }
+
+    /** Groups and single ruins switched off; RuinSwitches reads them when a world loads. */
+    public static List<String> offGroups() {
+        return offGroups;
+    }
+
+    public static List<String> offRuins() {
+        return offRuins;
     }
 
     public static boolean waystoneChests() {

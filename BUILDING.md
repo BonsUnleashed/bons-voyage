@@ -1,4 +1,4 @@
-# Building Bons Voyage 1.21.0-beta.2
+# Building Bons Voyage 1.21.0-beta.3
 
 Build the Forge jar first. On Windows, use JDK 21 and Python 3.11 or newer. The dependency
 versions used for the beta are listed in README.md. Both targets share the same structure
@@ -32,8 +32,8 @@ included here.
 python build_release.py --server "/path/to/forge-server" --jdk "/path/to/jdk"
 ```
 
-The output is `dist/waystone_ruins-1.21.0-beta.2.jar`. The generator's intermediate
-`waystone_ruins-1.21.0-beta.2-data.jar` contains data only; ship the combined jar.
+The output is `dist/waystone_ruins-1.21.0-beta.3.jar`. The generator's intermediate
+`waystone_ruins-1.21.0-beta.3-data.jar` contains data only; ship the combined jar.
 Compilation uses the Forge server's installed SRG libraries. Use the combined file for the port.
 
 ```text
@@ -106,6 +106,24 @@ byte-identical.
   first one's answer (for at most half a second, then it works it out itself as before).
 - Every part of the rule is a pure function of the seed and the terrain, so the order in which the parts are looked
   at cannot change an answer. `ClaimedSpread.baseAccepts` is the vanilla random_spread answer without the claim.
+
+More ruins, charts and switches (1.21.0-beta.3):
+
+- `gen/arrivals.py` works out where Waystones sets a traveller down beside each stone and opens that spot. The build
+  fails when a template with a stone has a solid block there.
+- `gen/designs6.py` holds the underground and river layouts, `gen/designs7.py` the five Nether ruins. `gen/mirror.py` makes
+  a mirrored copy of ruins that had a single shape; the copy is weathered again with its own seed, and its waystone and doors
+  are turned with it. Every template of beta 2 is still in the jar under its old name. Apart from the opened arrival spots
+  they are byte for byte the same, so ruins that were half generated when the mod was updated still finish.
+- The structure type `waystone_ruins:nether_floor` stands a ruin on a real Nether floor. It reads the noise columns under
+  up to 81 positions within 32 blocks, nearest first, takes the first with enough headroom, and gives up when none has. Every Nether
+  ruin is placed in the step `fluid_springs`, after basalt columns, bastions and fortresses, whose supports would fill it. `misses` is the share of columns that may
+  be off.
+- Each ruin has a Lithostitched modifier `<ruin>_enabled.json` with the condition `waystone_ruins:enabled`. The condition reads
+  the `[ruins]` section of the config when a world loads. The claim rule asks the same question, so a ruin that is switched
+  off does not keep its neighbours away.
+- `Charts.java` asks the claim rule, on a thread of its own, which candidates near the player generate. It loads no chunks. It reads
+  at most 375 chunks around the player and stops after 20 seconds.
 
 ## License and attribution
 

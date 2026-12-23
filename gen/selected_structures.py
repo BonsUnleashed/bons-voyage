@@ -226,22 +226,3 @@ def record_loot(ident):
         keepsake,
         supplies_pool({'min':2,'max':3}),
         find_pool()]}
-
-def nether_site_modifier(sid,ground,size):
-    """Use 3D terrain density, since Nether heightmaps return the roof.
-
-    The jigsaw origin is stubY-1; require stone one block below the authored
-    surface and open terrain one block above it. Absolute start heights keep
-    this surface above the lava sea. The complete rotated footprint is sampled.
-    Codec/semantics verified against installed Lithostitched 1.4.11 bytecode.
-    """
-    radius=((max(size[0],size[2])+1)//2+3)//4*4
-    condition={'type':'lithostitched:all_of','conditions':[
-        {'type':'lithostitched:offset','offset':[0,ground-2,0],'condition':{
-            'type':'lithostitched:sample_noise_router','target':'final_density','min_inclusive':0.00001}},
-        {'type':'lithostitched:offset','offset':[0,ground,0],'condition':{
-            'type':'lithostitched:sample_noise_router','target':'final_density','max_inclusive':-0.00001}}]}
-    return {'type':'lithostitched:set_structure_spawn_condition','structure':'waystone_ruins:'+sid,
-            'append':True,'spawn_condition':{'type':'lithostitched:grid','radius':radius,
-             'distance_between_points':4,'allowed_count':0,
-             'condition':{'type':'lithostitched:not','condition':condition}}}

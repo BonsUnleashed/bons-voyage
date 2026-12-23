@@ -118,20 +118,20 @@ class TerrainRegressionTests(unittest.TestCase):
         seen = set()
         with tempfile.TemporaryDirectory(prefix="waystone-variants-") as folder:
             for set_name, cfg in release.SETS.items():
-                for designs, theme in [(cfg["designs"], cfg["theme"])] + list(cfg.get("extras", [])):
+                for designs, theme, kind in release.set_groups(cfg):
                     for name, fn in designs.items():
                         variants = []
-                        if set_name.startswith("small_") and name in release.SILHOUETTE_VARIANTS:
+                        if set_name.startswith(("small_", "sunken", "end")) and name in release.SILHOUETTE_VARIANTS:
                             variants.extend([(2, False), (3, False)])
                         if set_name.startswith("grand"):
                             variants.append((0, True))
                         if not variants or (name, theme) in seen:
                             continue
                         seen.add((name, theme))
-                        _, base, _ = release.build_template(name, fn, theme, cfg["kind"], folder)
+                        _, base, _ = release.build_template(name, fn, theme, kind, folder)
                         for seed, pristine in variants:
                             with self.subTest(design=name, theme=theme, seed=seed, pristine=pristine):
-                                _, alternate, _ = release.build_template(name, fn, theme, cfg["kind"], folder,
+                                _, alternate, _ = release.build_template(name, fn, theme, kind, folder,
                                                                          seed=seed, pristine=pristine)
                                 self.assertEqual(base["_ground_level"], alternate["_ground_level"])
 

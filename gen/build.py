@@ -9,7 +9,7 @@ import os
 import shutil
 import zipfile
 
-from core import Build, parse_state
+from core import NETHER_THEMES, Build, parse_state
 from designs import (SMALL, SMALL_WITH_BARROW, GRAND, UNDER, SATELLITES,
                      NETHER, END, DROWNED, EGYPT_SMALL, EGYPT_GRAND,
                      GREEK_SMALL, GREEK_GRAND, BABYLON_SMALL, BABYLON_GRAND,
@@ -19,6 +19,8 @@ import designs2 as d2
 import designs3 as d3
 import designs4 as d4
 import designs5 as d5
+import designs6 as d6
+import designs7 as d7
 from hidden_rooms import HIDDEN_ROOMS, attach as attach_hidden_room
 from loot import curiosity_loot_json, hidden_treasury_json, hoard_json
 from nbt import read_nbt
@@ -39,7 +41,7 @@ NETHER = dict(NETHER, **d2.NETHER2, **d3.NETHER3)
 END = dict(END, **d2.END2, **d3.END3)
 DEFAULT_GRAND_EXTRA = dict(d3.DEFAULT_GRAND3)
 
-VERSION = "1.21.0-beta.2"
+VERSION = "1.21.0-beta.3"
 NS = "waystone_ruins"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGE = os.path.join(ROOT, "stage")
@@ -49,6 +51,16 @@ SATELLITE_THEMES = ["default", "mossy", "sandy", "frozen", "red",
                     "egyptian", "greek", "babylon", "viking", "mayan", "cherry"]
 
 SILHOUETTE_VARIANTS = set(SMALL) | {"stoa", "nymphaeum"}
+# 1.21.0-beta.3: the small shapes of the sunken and End ruins get their two extra silhouettes as well.
+SILHOUETTE_VARIANTS |= {d for d, fn in {**SUNKEN, **END}.items() if fn in SMALL.values()}
+# Everything else outside the crypts, the river shrines, the great dungeons and the origin gets a mirrored copy.
+MIRROR_SEED = {None: 5, "spring_house": 6}      # seed 5 drops a stone outside the old footprint
+
+
+def wants_mirror(set_name, dname, theme, cfg, kind):
+    return not (set_name.startswith("mega_") or set_name in ("origin", "drowned", "sunken") or kind == "cave" and theme != "nether"
+                or dname in SILHOUETTE_VARIANTS and not set_name.startswith("grand") or (theme, dname) in d6.LAYOUTS
+                or dname in cfg.get("exclude_from_set", ()))
 
 # design name -> school, for the Five Schools advancement
 SCHOOL_DESIGNS = {
@@ -102,7 +114,8 @@ SETS = {
     "underground_lush":    dict(designs=UNDER, theme="lush",      spacing=22, sep=11, salt=192837466, excl=None, kind="cave", heights=(-32, 32)),
     "underground_dripstone": dict(designs=UNDER, theme="dripstone", spacing=22, sep=11, salt=192837467, excl=None, kind="cave", heights=(-32, 32)),
     "underground_sculk":   dict(designs=UNDER, theme="sculk",     spacing=22, sep=11, salt=192837468, excl=("minecraft:ancient_cities", 2), kind="cave", heights=(-48, 8)),
-    "nether":              dict(designs=NETHER, theme="nether",  spacing=22, sep=11, salt=675849302, excl=None, kind="cave", heights=(40, 75)),   # [26/13]
+    "nether":              dict(designs=NETHER, theme="nether",  spacing=22, sep=11, salt=675849302, excl=None, kind="cave", heights=(40, 75),   # [26/13]
+                                extras=[(ds, theme, "surface") for theme, ds in d7.NETHER_FLOOR.items()]),
     "end":                 dict(designs=END, theme="end",        spacing=29, sep=14, salt=675849303, excl=None, kind="surface"),   # [34/17]
     "drowned":             dict(designs=DROWNED, theme="drowned", spacing=15, sep=7, salt=675849304, excl=None, kind="water"),   # [18/9]
     # v1.9 mega-dungeons: rare pilgrimage finds, one design per set. Only these
@@ -137,7 +150,29 @@ def check_spawners(sid, root, set_name):
 CULTURE_TAG = {"egyptian": "school_egyptian", "greek": "school_greek",
                "cherry": "school_greek", "babylon": "school_babylon",
                "viking": "school_viking", "mayan": "school_mayan",
-               "nether": "theme_nether", "end": "theme_end"}
+               "end": "theme_end", **{t: "theme_nether" for t in NETHER_THEMES}}
+
+# 1.21.0-beta.3: the config switches (java .../ruins/RuinSwitches.GROUPS) that cover a ruin.
+CULTURE_GROUP = {"egyptian": "egyptian", "greek": "greek", "cherry": "greek", "babylon": "babylonian",
+                 "viking": "norse_and_celtic", "mayan": "mayan_and_aztec", "end": "end",
+                 **{t: "nether" for t in NETHER_THEMES}}
+
+
+# Part of the sampled columns that may be unsuitable under the two large Nether sites (NetherFloor).
+NETHER_MISSES = {"ash_examination_court_nether": 0.1, "basalt_transfer_citadel_nether": 0.3}
+
+
+def switch_groups(set_name, theme):
+    if set_name in ("sunken", "drowned", "origin"):
+        return {"sunken": ["sunken"], "drowned": ["river"], "origin": ["great_dungeons"]}[set_name]
+    if set_name.startswith("underground"):
+        return ["underground"]
+    return [CULTURE_GROUP.get(theme, "waybuilder")] + (["great_dungeons"] if set_name.startswith("mega_") else [])
+
+
+def switch_modifier(sid, dname, groups):
+    return {"type": "lithostitched:set_structure_spawn_condition", "structure": f"{NS}:{sid}", "append": True,
+            "spawn_condition": {"type": f"{NS}:enabled", "ruin": dname, "id": sid, "groups": groups}}
 
 
 def opt(tag):
@@ -167,7 +202,18 @@ BIOME_TAGS = {
     "dripstone": ["minecraft:dripstone_caves"],
     "sculk": ["minecraft:deep_dark"],
     "nether": ["#minecraft:is_nether"],
-    "end": ["minecraft:end_highlands", "minecraft:end_midlands"],
+    # 1.21.0-beta.3: one tag per kind of Nether land; the general ruins keep every Nether biome.
+    "nether_wastes": ["minecraft:nether_wastes"] + [opt(b) for b in (
+        "biomesoplenty:erupting_inferno", "biomesoplenty:visceral_heap", "incendium:infernal_dunes", "incendium:quartz_flats",
+        "incendium:toxic_heap", "regions_unexplored:infernal_holt", "regions_unexplored:redstone_abyss")],
+    "crimson": ["minecraft:crimson_forest"] + [opt(b) for b in ("incendium:weeping_valley", "regions_unexplored:mycotoxic_undergrowth")],
+    "warped": ["minecraft:warped_forest", opt("incendium:inverted_forest")],
+    "soul": ["minecraft:soul_sand_valley", opt("netherexp:black_ice_glaciers")],
+    "basalt": ["minecraft:basalt_deltas"] + [opt(b) for b in (
+        "incendium:volcanic_deltas", "incendium:ash_barrens", "incendium:withered_forest", "biomesoplenty:crystalline_chasm",
+        "biomesoplenty:withered_abyss", "regions_unexplored:blackstone_basin")],
+    # 1.21.0-beta.3: every End biome, modded ones included, without the dragon's island, the small islands and the caves.
+    "end": ["#minecraft:is_end", opt("#forge:is_end")],
     "drowned": ["#minecraft:is_river"],
 }
 
@@ -185,6 +231,11 @@ BIOME_TAGS["frozen"] += [opt("atmospheric:snowy_scrubland")]
 BIOME_TAG_REMOVALS = {
     "default": [opt(b) for b in ATMOSPHERIC_JUNGLES if b != "atmospheric:kousa_jungle"],
     "sandy": [opt("atmospheric:snowy_scrubland")],
+    "end": ["minecraft:the_end", "minecraft:small_end_islands", "minecraft:end_barrens"] + [opt(f"betterend:{b}") for b in (
+        "ice_starfield", "empty_end_cave", "empty_smaragdant_cave", "lush_smaragdant_cave", "empty_aurora_cave", "lush_aurora_cave",
+        "jade_cave",
+        # A mountain or a lake is set down on the finished land in these, over a ruin or into it.
+        "crystal_mountains", "painted_mountains", "megalake", "megalake_grove")],
 }
 
 THEME_TAG = {"default": "default", "mossy": "mossy", "sandy": "sandy",
@@ -193,7 +244,13 @@ THEME_TAG = {"default": "default", "mossy": "mossy", "sandy": "sandy",
              "sculk": "sculk", "nether": "nether", "end": "end",
              "drowned": "drowned",
              "egyptian": "sandy", "greek": "default", "babylon": "red",
-             "viking": "frozen", "mayan": "mossy"}
+             "viking": "frozen", "mayan": "mossy",
+             **{t: t for t in NETHER_THEMES}}
+# 1.21.0-beta.3: older Nether ruins that belong to one kind of land.
+NETHER_HOME = {"soul_forge": "soul", "bone_vault": "soul", "basalt_span": "basalt",
+               "ash_examination_court_nether": "nether_wastes", "basalt_transfer_citadel_nether": "basalt"}
+# Shares within the Nether set (1 unless listed): in each kind of land its own ruins get about half of the places.
+WEIGHTS = {"ember_kilns": 4, "crimson_lodge": 5, "warped_grove": 5, "rib_nave": 6, "column_court": 6}
 
 # theme -> [(input_block, [(prob, output_state), ...]), ...]  first match wins
 PROCESSORS = {
@@ -245,6 +302,12 @@ PROCESSORS["viking"] = [
     ("minecraft:spruce_planks", [(0.12, "minecraft:air")]),   # rotted timbers
     ("minecraft:cobblestone_wall", [(0.10, "minecraft:air")]),
 ]
+PROCESSORS["nether_wastes"] = [("minecraft:nether_bricks", [(0.15, "minecraft:cracked_nether_bricks")]),
+                               ("minecraft:polished_blackstone_bricks", [(0.20, "minecraft:cracked_polished_blackstone_bricks")])]
+for _theme, _ground in (("crimson", "minecraft:netherrack"), ("warped", "minecraft:netherrack"), ("soul", "minecraft:soul_soil"),
+                        ("basalt", "minecraft:basalt[axis=y]")):
+    PROCESSORS[_theme] = [("minecraft:polished_blackstone_bricks", [(0.15, "minecraft:cracked_polished_blackstone_bricks")]),
+                          ("minecraft:blackstone", [(0.06, _ground)])]
 PROCESSORS["frozen"] = PROCESSORS["default"]
 PROCESSORS["lush"] = PROCESSORS["deep"] + [("minecraft:cobbled_deepslate", [(0.15, "minecraft:moss_block")])]
 PROCESSORS["dripstone"] = PROCESSORS["deep"] + [("minecraft:cobbled_deepslate", [(0.15, "minecraft:dripstone_block")])]
@@ -299,7 +362,13 @@ def processor_json(theme):
     return {"processors": [{"processor_type": "minecraft:rule", "rules": rules}]}
 
 
-def structure_json(sid, tag_key, kind, size=1, heights=None, theme=None, ground=2):
+# Nether ruins come after everything large: basalt columns, bastions and the fortress, whose supports fill every free cell
+# below them down to solid ground, a ruin's rooms and the place in front of its stone included. No vanilla Nether biome uses
+# this step; plants follow in the next one.
+NETHER_STEP = "fluid_springs"
+
+
+def structure_json(sid, tag_key, kind, size=1, heights=None, theme=None, ground=2, height=12, misses=0.0):
     j = {
         "type": "minecraft:jigsaw",
         "biomes": f"#{NS}:has_ruins/{tag_key}",
@@ -309,7 +378,13 @@ def structure_json(sid, tag_key, kind, size=1, heights=None, theme=None, ground=
         "max_distance_from_center": 80,
         "use_expansion_hack": False,
     }
-    if kind == "surface":
+    if kind == "nether_floor":
+        # 1.21.0-beta.3: the Nether has no usable heightmap, so this type looks for a floor itself (java .../ruins/NetherFloor).
+        for key in ("size", "max_distance_from_center", "use_expansion_hack"):
+            del j[key]
+        j.update(type=f"{NS}:nether_floor", step=NETHER_STEP, terrain_adaptation="none", ground=ground,
+                 headroom=max(6, min(14, height - ground + 1)), misses=misses)
+    elif kind == "surface":
         j["step"] = "surface_structures"
         # Vanilla single-pool elements have groundLevelDelta=1. Their origin
         # is H + offset - 1, where H is the first free height. Put the actual
@@ -323,6 +398,7 @@ def structure_json(sid, tag_key, kind, size=1, heights=None, theme=None, ground=
         if theme == "nether":
             # nether: heightmaps are unusable (they return the ceiling, see
             # KNOWLEDGE 2026-08-25) - keep the absolute band
+            j["step"] = NETHER_STEP
             lo, hi = heights
             j["start_height"] = {"type": "minecraft:uniform",
                                  "min_inclusive": {"absolute": lo},
@@ -371,7 +447,7 @@ def pool_json(sids, theme, pristine_sid=None, hidden_sid=None):
     } for sid in sids]
     if pristine_sid:
         elements.append({
-            "weight": len(sids) if hidden_sid else 1,
+            "weight": len(sids),
             "element": {
                 "element_type": "minecraft:single_pool_element",
                 "location": f"{NS}:{pristine_sid}",
@@ -453,7 +529,17 @@ def check_support(sid, root, ground):
                          f"footings must reach {FOOTING_REACH} (site check accepts {SITE_DOWN} plus a sampling margin)")
 
 
-def site_modifier(sid, ground, size):
+def site_radius(size):
+    half_width = (max(size[0], size[2]) + 1) // 2
+    return ((half_width + 2 + 3) // 4) * 4
+
+
+# 1.21.0-beta.3: the lowest ground an End ruin accepts. In the void every column has the same height (the bottom of
+# the world), which the relative rule below takes for perfectly level ground. Islands lie far above this.
+END_LAND = 16
+
+
+def site_modifier(sid, ground, size, land=None):
     """Require a moderately graded, dry-enough site around the complete root footprint.
 
     Lithostitched evaluates the generated start before any blocks are placed.
@@ -461,9 +547,19 @@ def site_modifier(sid, ground, size):
     grid includes the center and a margin beyond the rotated square bounds.
     Checking the ocean floor too bounds any water under the footprint to the
     same band, so its bed is never deeper than the footings reach.
+    land: the ground at the centre must also lie at this height or above (End ruins). It is asked first.
     """
-    half_width = (max(size[0], size[2]) + 1) // 2
-    radius = ((half_width + 2 + 3) // 4) * 4
+    modifier = level_site(sid, ground, size)
+    if land is not None:
+        at_ground = modifier["spawn_condition"]
+        at_ground["condition"] = {"type": "lithostitched:all_of", "conditions": [
+            {"type": "lithostitched:height_filter", "range_type": "absolute", "permitted_range": [land, 4096]},
+            at_ground["condition"]]}
+    return modifier
+
+
+def level_site(sid, ground, size):
+    radius = site_radius(size)
     return {
         "type": "lithostitched:set_structure_spawn_condition",
         "structure": f"{NS}:{sid}",
@@ -777,6 +873,17 @@ def add_waystone_chest(b, kind, theme, ground, audit, surface=None):
                              + "; ".join(result["issues"]))
 
 
+def flip(b, ground, surface, audit=True):
+    """1.21.0-beta.3: the mirrored copy of a finished build (mirror.py), checked again as it will stand."""
+    from mirror import apply as mirror_build
+    mirror_build(b)
+    if audit:
+        from audit_access import audit_build
+        result = audit_build(b, ground=ground, surface=surface)
+        if result["issues"]:
+            raise ValueError(f"{b.name}/{b.theme_name}: access validation failed when mirrored: " + "; ".join(result["issues"]))
+
+
 def note_waystone_chest(sid, b, kind, theme):
     from waystone_chest import EXEMPT, find_waystone, realm
     ox, oy, oz = b.emitted_origin
@@ -794,7 +901,7 @@ def note_waystone_chest(sid, b, kind, theme):
 
 
 def build_template(dname, fn, theme, kind, struct_dir, expect_waystone=True,
-                   seed=0, sid=None, pristine=False, hidden=False):
+                   seed=0, sid=None, pristine=False, hidden=False, mirror=False):
     b = Build(dname, theme, seed=seed, pristine=pristine)
     ground = getattr(fn, "ground", 2)
     b.ground_y = ground if kind in ("surface", "sunken") else None
@@ -835,8 +942,13 @@ def build_template(dname, fn, theme, kind, struct_dir, expect_waystone=True,
     from polish import apply as polish_content
     polish_content(b)
     if expect_waystone:
+        from arrivals import apply as open_landing
+        # 1.21.0-beta.3: free space in front of every stone
+        open_landing(b, "nether_floor" if theme in d7.NETHER_FLOOR else kind)
         add_waystone_chest(b, kind, theme, ground,
                            audit=kind == "surface" or (kind == "cave" and getattr(b, "rooms", ())))
+    if mirror:
+        flip(b, ground, kind == "surface", audit=kind == "surface" or bool(getattr(b, "rooms", ())))
     size, npal, nblocks = b.emit(os.path.join(struct_dir, f"{sid}.nbt"))
     if expect_waystone:
         note_waystone_chest(sid, b, kind, theme)
@@ -848,6 +960,24 @@ def build_template(dname, fn, theme, kind, struct_dir, expect_waystone=True,
     if kind == "surface" and expect_waystone:       # satellites settle column by column instead
         check_support(sid, root, root["_ground_level"])
     return sid, root, (size, npal, nblocks)
+
+
+def set_groups(cfg):
+    """(designs, theme, kind) of a set: its own designs, then the extras, which may be of another kind."""
+    yield cfg["designs"], cfg["theme"], cfg["kind"]
+    for extra in cfg.get("extras", ()):
+        yield (*extra, cfg["kind"])[:3]
+
+
+def layout_cases():
+    """(name, function, theme, kind) of every layout that joins an existing pool (designs6.LAYOUTS)."""
+    kinds = {cfg["theme"]: cfg["kind"] for cfg in SETS.values()}
+    seen = set()
+    for (theme, _), fns in d6.LAYOUTS.items():
+        for fn in fns:
+            if (fn.__name__, theme) not in seen:
+                seen.add((fn.__name__, theme))
+                yield fn.__name__, fn, theme, kinds[theme]
 
 
 def main():
@@ -873,13 +1003,13 @@ def main():
 
     for set_name, cfg in SETS.items():
         entries = []
-        groups = [(cfg["designs"], cfg["theme"])] + list(cfg.get("extras", []))
-        for gi, (designs, theme) in enumerate(groups):
+        for gi, (designs, theme, kind) in enumerate(set_groups(cfg)):
             # base designs of grand sets carry weight 2 so the regional schools
             # stay the minority style (~20% instead of a third)
             weight = 2 if set_name.startswith("grand") and gi == 0 else 1
+            on_floor = theme in NETHER_THEMES and kind == "surface"
             for dname, fn in designs.items():
-                sid, root, stats = build_template(dname, fn, theme, cfg["kind"], struct_dir)
+                sid, root, stats = build_template(dname, fn, theme, kind, struct_dir)
                 check_spawners(sid, root, set_name)
                 if dname not in previewed_designs:
                     previewed_designs.add(dname)
@@ -889,29 +1019,43 @@ def main():
                 site_size = list(root["size"])
                 pristine_sid = None
                 hidden_sid = None
-                if set_name.startswith("small_") and dname in SILHOUETTE_VARIANTS:
+                if set_name.startswith(("small_", "sunken", "end")) and dname in SILHOUETTE_VARIANTS:
                     for v in (2, 3):                   # silhouette variants
                         vsid, vroot, vstats = build_template(
-                            dname, fn, theme, cfg["kind"], struct_dir, seed=v,
+                            dname, fn, theme, kind, struct_dir, seed=v,
                             sid=f"{sid}_v{v}")
                         check_spawners(vsid, vroot, set_name)
                         pool_sids.append(vsid)
                         summary.append((vsid, *vstats))
                         assert vroot["_ground_level"] == root["_ground_level"], f"{vsid}: variant floor differs"
                         site_size = [max(a, b) for a, b in zip(site_size, vroot["size"])]
+                for lfn in d6.LAYOUTS.get((theme, dname), ()):         # 1.21.0-beta.3: other rooms in the same pool
+                    lsid, lroot, lstats = build_template(lfn.__name__, lfn, theme, kind, struct_dir)
+                    check_spawners(lsid, lroot, set_name)
+                    pool_sids.append(lsid)
+                    summary.append((lsid, *lstats))
+                    preview_lines.append(f"== {lsid} (size {lstats[0]}) ==\n{ascii_preview(lroot)}\n")
+                if wants_mirror(set_name, dname, theme, cfg, kind):
+                    msid, mroot, mstats = build_template(dname, fn, theme, kind, struct_dir, seed=MIRROR_SEED.get(dname, MIRROR_SEED[None]),
+                                                         sid=f"{sid}_m", mirror=True)
+                    check_spawners(msid, mroot, set_name)
+                    assert mroot["_ground_level"] == root["_ground_level"], f"{msid}: mirrored floor differs"
+                    pool_sids.append(msid)
+                    summary.append((msid, *mstats))
+                    assert site_radius(mroot["size"]) <= site_radius(site_size), f"{msid}: would narrow the choice of sites"
                 if set_name.startswith("grand"):       # the one the ages forgot
                     pristine_sid = f"{sid}_pristine"
                     _, proot, pstats = build_template(
-                        dname, fn, theme, cfg["kind"], struct_dir,
+                        dname, fn, theme, kind, struct_dir,
                         sid=pristine_sid, pristine=True)
                     check_spawners(pristine_sid, proot, set_name)
                     summary.append((pristine_sid, *pstats))
                     assert proot["_ground_level"] == root["_ground_level"], f"{sid}: pristine floor differs"
                     site_size = [max(a, b) for a, b in zip(site_size, proot["size"])]
-                if dname in HIDDEN_ROOMS and cfg['kind'] == 'surface':
+                if dname in HIDDEN_ROOMS and kind == 'surface':
                     hidden_sid = f'{sid}_hidden'
                     _, hroot, hstats = build_template(
-                        dname, fn, theme, cfg['kind'], struct_dir,
+                        dname, fn, theme, kind, struct_dir,
                         sid=hidden_sid, hidden=True)
                     check_spawners(hidden_sid, hroot, set_name)
                     summary.append((hidden_sid, *hstats))
@@ -920,27 +1064,29 @@ def main():
                 jw(os.path.join(data, "worldgen", "template_pool", f"{sid}.json"),
                    pool_json(pool_sids, theme, pristine_sid=pristine_sid, hidden_sid=hidden_sid))
                 jw(os.path.join(data, "worldgen", "structure", f"{sid}.json"),
-                   structure_json(sid, THEME_TAG[theme], cfg["kind"],
+                   structure_json(sid, NETHER_HOME.get(dname, THEME_TAG[theme]), "nether_floor" if on_floor else kind,
                                   size=cfg.get("size", 1), heights=cfg.get("heights"),
-                                  theme=theme, ground=root["_ground_level"]))
-                if cfg["kind"] == "surface":
+                                  theme=theme, ground=root["_ground_level"], height=site_size[1]))
+                jw(os.path.join(data, "lithostitched", "worldgen_modifier", f"{sid}_enabled.json"),
+                   switch_modifier(sid, dname, switch_groups(set_name, theme)))
+                if kind == "surface" and not on_floor:
                     jw(os.path.join(data, "lithostitched", "worldgen_modifier",
                                     f"{sid}_site.json"),
-                       site_modifier(sid, root["_ground_level"], site_size))
+                       site_modifier(sid, root["_ground_level"], site_size, END_LAND if theme == "end" else None))
                 if theme in CULTURE_TAG:
                     culture_tag_ids.setdefault(CULTURE_TAG[theme], []).append(sid)
                 if dname == "the_first_waystone":
                     culture_tag_ids.setdefault("the_origin", []).append(sid)
                 if dname not in cfg.get("exclude_from_set", ()):
-                    entries.append({"structure": f"{NS}:{sid}", "weight": weight})
+                    entries.append({"structure": f"{NS}:{sid}", "weight": WEIGHTS.get(dname, weight)})
                 all_ids.append(sid)
                 if set_name.startswith("grand"):
                     grand_ids.append(sid)
                 if set_name.startswith("mega_") or set_name == "origin":
                     mega_ids.append(sid)
-                if cfg["kind"] == "cave" and theme != "nether":
+                if kind == "cave" and theme not in NETHER_THEMES:
                     under_ids.append(sid)
-                if theme in ("nether", "end"):
+                if theme == "end" or theme in NETHER_THEMES:
                     far_ids.append(sid)
                 if dname in DESIGN_SCHOOL:
                     school_ids[DESIGN_SCHOOL[dname]].append(sid)
@@ -954,11 +1100,11 @@ def main():
 
     # Approved layouts already contain their final archaeology and clearance.
     # Register them in existing regional sets without changing their spacing.
-    from selected_structures import SELECTION, EXPANSIONS, build_selected, record_loot, nether_site_modifier
+    from selected_structures import SELECTION, EXPANSIONS, build_selected, record_loot
     selected_manifest = []
     for row in SELECTION:
         b = build_selected(row)
-        if row['theme'] != 'nether':        # Nether sites keep their density check
+        if row['theme'] != 'nether':        # the Nether sites stand on a sampled floor (NetherFloor)
             b.footings(2)                   # 1.19.0, see Build.footings
         from audit_access import audit_build
         audit = audit_build(b)
@@ -967,32 +1113,43 @@ def main():
         sid, theme = row['sid'], row['theme']
         from polish import apply as polish_content
         polish_content(b)
+        from arrivals import apply as open_landing
+        open_landing(b, 'cave' if theme == 'nether' else 'surface')
         add_waystone_chest(b, SETS[row['set']]['kind'], theme, 2, audit=True, surface=True)
         stats = b.emit(os.path.join(struct_dir, sid + '.nbt'))
         note_waystone_chest(sid, b, SETS[row['set']]['kind'], theme)
+        record = dict(emittedOrigin=b.emitted_origin, addedRooms=b.added_rooms, additionalSecrets=b.additional_secrets,
+                      caches=b.cache_positions, waystoneChest=b.waystone_chest)
         root = validate_nbt(os.path.join(struct_dir, sid + '.nbt'), sid, max_size=(80, 48, 80))
         check_spawners(sid, root, row['set'])
-        ground = 2 - b.emitted_origin[1]
+        pool_sids = [sid]
+        if not row['set'].startswith('mega_'):      # 1.21.0-beta.3: and its mirrored copy
+            flip(b, 2, True)
+            pool_sids.append(sid + '_m')
+            summary.append((sid + '_m', *b.emit(os.path.join(struct_dir, sid + '_m.nbt'))))
+            note_waystone_chest(sid + '_m', b, SETS[row['set']]['kind'], theme)
+            mroot = validate_nbt(os.path.join(struct_dir, sid + '_m.nbt'), sid + '_m', max_size=(80, 48, 80))
+            assert mroot['size'] == root['size'] and b.emitted_origin[1] == record['emittedOrigin'][1], sid
+        ground = 2 - record['emittedOrigin'][1]
         if theme != 'nether':
             check_support(sid, root, ground)
         cfg = SETS[row['set']]
         # Vanilla 1.20.1 emits no pieces at size=0, including the root itself.
         # A single root without sockets needs size=1.
-        structure = structure_json(sid, THEME_TAG[theme], cfg['kind'], size=1,
-                                   heights=(35-ground+1, 88-ground+1) if theme=='nether' else None,
-                                   theme=theme, ground=ground)
-        if theme=='nether':
-            structure['terrain_adaptation'] = 'none'
-            modifier = nether_site_modifier(sid, ground, root['size'])
-        else:
-            modifier = site_modifier(sid, ground, root['size'])
+        structure = structure_json(sid, NETHER_HOME.get(sid, THEME_TAG[theme]),
+                                   'nether_floor' if theme == 'nether' else cfg['kind'], size=1,
+                                   theme=theme, ground=ground, height=root['size'][1],
+                                   misses=NETHER_MISSES.get(sid, 0.0))
         jw(os.path.join(data, 'worldgen', 'structure', sid+'.json'), structure)
         # All deterioration is authored. No random processor can erase a clue. (1.20.0: only the chest gate runs.)
         jw(os.path.join(data, 'worldgen', 'template_pool', sid+'.json'), {
             'fallback':'minecraft:empty', 'elements':[{'weight':1,'element':{
-                'element_type':'minecraft:single_pool_element','location':f'{NS}:{sid}',
-                'processors':CHEST_GATE_LIST,'projection':'rigid'}}]})
-        jw(os.path.join(data, 'lithostitched', 'worldgen_modifier', sid+'_site.json'), modifier)
+                'element_type':'minecraft:single_pool_element','location':f'{NS}:{s}',
+                'processors':CHEST_GATE_LIST,'projection':'rigid'}} for s in pool_sids]})
+        jw(os.path.join(data, 'lithostitched', 'worldgen_modifier', sid+'_enabled.json'),
+           switch_modifier(sid, sid.rsplit('_', 1)[0], switch_groups(row['set'], theme)))
+        if theme != 'nether':
+            jw(os.path.join(data, 'lithostitched', 'worldgen_modifier', sid+'_site.json'), site_modifier(sid, ground, root['size'], END_LAND if theme == 'end' else None))
         set_path = os.path.join(data, 'worldgen', 'structure_set', row['set']+'.json')
         with open(set_path, encoding='utf-8') as f:
             structure_set = json.load(f)
@@ -1009,10 +1166,7 @@ def main():
         if theme in school_ids:school_ids[theme].append(sid)
         if row['id'] in EXPANSIONS:
             jw(os.path.join(data,'loot_tables','chests',f"selected_{row['id']}_records.json"),record_loot(row['id']))
-        selected_manifest.append(dict(row, emittedOrigin=b.emitted_origin, emittedSize=root['size'],
-                                      groundLevel=ground, addedRooms=b.added_rooms,
-                                      additionalSecrets=b.additional_secrets, caches=b.cache_positions,
-                                      waystoneChest=b.waystone_chest))
+        selected_manifest.append(dict(row, emittedSize=root['size'], groundLevel=ground, **record))
     jw(os.path.join(ROOT, 'selected_release.json'), {'version':VERSION,'structures':selected_manifest})
 
     # 1.19.1 (Justin 2026-10-06: eight Bons Voyage waystones in one field, some side by side): the sets above
@@ -1186,6 +1340,7 @@ side="BOTH"
         j = json.load(open(os.path.join(data, "worldgen", "structure", f)))
         assert j["start_pool"].split(":", 1)[1] in pools, f"{f}: dangling start_pool"
         assert j["biomes"].split("/")[-1] in tags, f"{f}: dangling biome tag"
+        assert os.path.isfile(os.path.join(data, "lithostitched", "worldgen_modifier", f[:-5] + "_enabled.json")), f"{f}: no switch"
     for f in os.listdir(os.path.join(data, "worldgen", "template_pool")):
         j = json.load(open(os.path.join(data, "worldgen", "template_pool", f)))
         for e in j["elements"]:

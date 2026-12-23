@@ -198,16 +198,17 @@ def build_case(name, fn, theme, kind, folder, seed=0, pristine=False, hidden=Fal
 
 
 def design_cases():
-    from build import SETS
+    from build import SETS, layout_cases, set_groups
+    yield from layout_cases()
     seen = set()
     for cfg in SETS.values():
-        for designs, theme in [(cfg["designs"], cfg["theme"])] + list(cfg.get("extras", [])):
+        for designs, theme, kind in set_groups(cfg):
             for name, fn in designs.items():
                 key = (name, theme)
                 if key in seen:
                     continue
                 seen.add(key)
-                yield name, fn, theme, cfg["kind"]
+                yield name, fn, theme, kind
 
 
 def main():

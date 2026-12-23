@@ -10,4 +10,4 @@ if __name__=='__main__':
     a.add_argument('--out',type=Path,default=H/'dist-neo')
     ns=a.parse_args()
     ns.out.mkdir(parents=True,exist_ok=False)
-    neo.build(H,H/'dist/waystone_ruins-1.21.0-beta.2.jar',ns.server.resolve()/'libraries',ns.jdk.resolve()/'bin',ns.out.resolve())
+    neo.build(H,H/'dist/waystone_ruins-1.21.0-beta.3.jar',ns.server.resolve()/'libraries',ns.jdk.resolve()/'bin',ns.out.resolve())

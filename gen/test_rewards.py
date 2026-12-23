@@ -53,10 +53,10 @@ class SpawnerPolicyTests(unittest.TestCase):
     def test_only_the_great_dungeons_hold_spawners(self):
         with tempfile.TemporaryDirectory() as folder:
             for set_name, cfg in release.SETS.items():
-                for designs, theme in [(cfg["designs"], cfg["theme"])] + list(cfg.get("extras", [])):
+                for designs, theme, kind in release.set_groups(cfg):
                     for name, fn in designs.items():
                         with self.subTest(set=set_name, design=name, theme=theme):
-                            b = build_case(name, fn, theme, cfg["kind"], folder)
+                            b = build_case(name, fn, theme, kind, folder)
                             spawners = [p for p, (s, _) in b.blocks.items() if s == "minecraft:spawner"]
                             if set_name not in release.SPAWNER_SETS:
                                 self.assertFalse(spawners, f"{name} is not a great dungeon")

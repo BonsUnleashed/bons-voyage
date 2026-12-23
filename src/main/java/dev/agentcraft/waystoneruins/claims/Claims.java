@@ -114,6 +114,9 @@ public final class Claims {
     private static final Map<ChunkGeneratorStructureState, Ctx> CONTEXTS = new ConcurrentHashMap<>();
 
     static void attach(ServerLevel level) {
+        if (level.m_46472_() == net.minecraft.world.level.Level.f_46428_) {
+            dev.agentcraft.waystoneruins.ruins.RuinSwitches.freeze();
+        }
         Ctx ctx = new Ctx(level);
         var sets = new ArrayList<>(ctx.registries.m_175515_(Registries.f_256998_).m_6579_());
         sets.sort(Comparator.comparing(e -> e.getKey().m_135782_().toString()));
@@ -159,6 +162,54 @@ public final class Claims {
         Ctx ctx = CONTEXTS.get(state);
         if (ctx != null) for (Member m : ctx.members) out.merge(m.claim().group(), 1, Integer::sum);
         return out;
+    }
+
+    /** 1.21.0, for charts: one placement candidate, (x, z) in chunks. */
+    public record Candidate(int member, int x, int z, long distance) {
+    }
+
+    /** Every candidate of a claim group within radius chunks of (x, z), nearest first. Positions only: cheap. */
+    public static List<Candidate> around(ServerLevel level, String group, int x, int z, int radius) {
+        Ctx ctx = CONTEXTS.get(level.m_7726_().m_255415_());
+        List<Candidate> out = new ArrayList<>();
+        if (ctx == null) return out;
+        for (Member m : ctx.members) {
+            if (!m.claim().group().equals(group)) continue;
+            int s = m.placement().m_205003_();
+            for (int i = Math.floorDiv(x - radius, s); i <= Math.floorDiv(x + radius, s); i++) {
+                for (int j = Math.floorDiv(z - radius, s); j <= Math.floorDiv(z + radius, s); j++) {
+                    ChunkPos c = m.placement().m_227008_(ctx.seed, i * s, j * s);
+                    long dx = c.f_45578_ - x, dz = c.f_45579_ - z, d = dx * dx + dz * dz;
+                    if (d <= (long) radius * radius) out.add(new Candidate(m.index(), c.f_45578_, c.f_45579_, d));
+                }
+            }
+        }
+        out.sort(Comparator.comparingLong(Candidate::distance));
+        return out;
+    }
+
+    /** Does this candidate generate? The question world generation asks, from the same cache; any thread may ask. */
+    public static boolean generates(ServerLevel level, Candidate c) {
+        Ctx ctx = CONTEXTS.get(level.m_7726_().m_255415_());
+        return ctx != null && generates(ctx, ctx.members.get(c.member()), new Key(c.member(), c.x(), c.z()));
+    }
+
+    /** The claim group a chart used at pos searches: that of the ruin there; from a crypt it leads to the surface. */
+    public static String groupAt(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        Ctx ctx = CONTEXTS.get(level.m_7726_().m_255415_());
+        Structure here = dev.agentcraft.waystoneruins.protect.WaystoneProtection.ruinAt(level, pos);
+        if (ctx != null && here != null) {
+            for (Member m : ctx.members) {
+                for (Structure s : m.structures()) {
+                    for (Structure t = s; ; t = ((dev.worldgen.lithostitched.worldgen.structure.DelegatingStructure) t).delegate()) {
+                        if (t == here && !m.claim().group().equals("underground")) return m.claim().group();
+                        if (!(t instanceof dev.worldgen.lithostitched.worldgen.structure.DelegatingStructure)) break;
+                    }
+                }
+            }
+        }
+        return level.m_46472_() == net.minecraft.world.level.Level.f_46429_ ? "nether"
+                : level.m_46472_() == net.minecraft.world.level.Level.f_46430_ ? "end" : "overworld";
     }
 
     static boolean blocked(ClaimedSpread self, ChunkGeneratorStructureState state, int x, int z) {

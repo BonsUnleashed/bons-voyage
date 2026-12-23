@@ -39,7 +39,7 @@ def pool(entries,chance=1):
     if chance<1:p['conditions']=[dict(condition='minecraft:random_chance',chance=chance)]
     return p
 def chart():
-    return named('paper','Chart of the Lost Roads',['Use on a ruin waystone.','Ink settles only on known terrain.'],'chart')
+    return named('paper','Chart of the Lost Roads',['Use on a ruin waystone.','Shows the nearest ruin you have not used.'],'chart')
 
 
 def archive(theme):

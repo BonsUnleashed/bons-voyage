@@ -1,4 +1,40 @@
-## Bons Voyage 1.21.0-beta.2
+## Bons Voyage 1.21.0-beta.3
+
+More to find in the Nether, in the End and underground. Charts can lead you to ruins nobody has seen yet, and you can switch off the ruins you don't like.
+
+### New since beta 2
+
+- **A ruin for each Nether land.** Ember kilns in the nether wastes, a lodge in the crimson forest, a grove in the warped forest, a nave of ribs in the soul sand valley and a court of columns in the basalt deltas. Five older Nether ruins now keep to the land that suits them.
+- **Nether ruins stand on the ground.** The new ones, and the two largest older ones, look for a real floor with enough room above it.
+- **The Basalt Transfer Citadel can be found.** Its rule for flat ground was so strict that this dungeon never turned up in our tests of beta 2.
+- **Fortresses no longer fill Nether ruins.** A fortress built over a ruin ran its supports down through the rooms and could wall in the waystone. Ruins are now built after it.
+- **Modded End biomes.** End ruins can now appear in End biomes added by other mods.
+- **End ruins need land.** Where a mod leaves large empty stretches between its islands, such as BetterEnd, ruins could hang in the void, cut off and without a waystone. That no longer happens in newly generated chunks.
+- **Eleven new underground layouts.** A walled garden and an overgrown conservatory in lush caves, a hall of stone organ pipes in dripstone caves, a silent hall in the deep dark, and several cisterns, vaults and crypts.
+- **Three new ruins on the river bed.** Stepping piers, a broken bridge and half a round chapel, all under water.
+- **More variety on the surface.** Most ruins that came in one shape now have a mirrored copy, weathered differently.
+- **Charts look further.** A Chart of the Lost Roads now also finds ruins in land that hasn't been generated yet, up to 6,000 blocks away. It works in the background for a few seconds. You keep the chart if it finds nothing.
+- **Choose your ruins.** The new `[ruins]` section in `config/bons_voyage-common.toml` has a switch for each culture and kind of ruin. Single ruins can go in the `disabled` list.
+- **Clear landings.** In 36 ruin templates something solid stood where the waystone sets you down. Those spots are open now. Waystones that lie buried under a sunken ruin have a small hollow in front of them.
+
+### Updating
+
+Replace the file. Ruins you have already found stay as they are, and new ones appear in newly generated chunks.
+
+### Choose one file
+
+| Minecraft | Loader | Waystones | Balm | Lithostitched |
+|---|---|---|---|---|
+| 1.20.1 | Forge 47.4.16+ | 14.1.21+ | 7.3.44+ | 1.4.11+ |
+| 1.21.1 | NeoForge 21.1.252+ | 21.1.48+ | 21.0.68+ | 1.4.11+ |
+
+Install the matching file and all three dependencies on the client and server.
+
+This is a beta. Back up your world first. 1.20.0 is still the stable version.
+
+Developed with AI assistance. See NOTICE.md for attribution.
+
+# Bons Voyage 1.21.0-beta.2
 
 The first beta added a journal, a second advancement tab, tile puzzles by the road and a set of seals to collect. Together they felt like a quest log, and that isn't what this mod is for. They are gone. You find ruins because you went looking.
 

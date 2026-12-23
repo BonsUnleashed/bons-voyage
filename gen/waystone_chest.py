@@ -27,7 +27,7 @@ village, wilderness or dungeon, so naming on first use is unchanged), and a bloc
 which lets client and server agree that the stone cannot be broken (java .../protect/WaystoneProtection).
 """
 from audit_access import WalkGraph, passable
-from core import parse_state
+from core import NETHER_THEMES, parse_state
 from nbt import Byte
 
 MARKER = "waystone_ruins:chests/waystone_chest/"
@@ -52,7 +52,8 @@ polished_andesite polished_basalt polished_blackstone polished_blackstone_bricks
 polished_granite prismarine purpur_block purpur_pillar quartz_block quartz_pillar red_sand red_sandstone
 red_terracotta sand sandstone sculk sea_lantern smooth_quartz smooth_red_sandstone smooth_sandstone soul_soil
 spruce_log spruce_planks stone stone_bricks stripped_spruce_log terracotta tuff yellow_glazed_terracotta
-yellow_terracotta
+yellow_terracotta nether_bricks cracked_nether_bricks red_nether_bricks chiseled_nether_bricks netherrack crimson_planks
+warped_planks crimson_nylium warped_nylium nether_wart_block warped_wart_block smooth_basalt rooted_dirt clay
 """.split()}
 
 # Waystones' isSuffocating, approximated by "a full cube that blocks movement".
@@ -67,7 +68,7 @@ DECOR = {"minecraft:" + n for n in "snow grass fern dead_bush moss_carpet glow_l
 def realm(kind, theme):
     if theme == "end":
         return "end"
-    if theme == "nether":
+    if theme in NETHER_THEMES:
         return "nether"
     return {"surface": "surface", "sunken": "surface", "cave": "underground", "water": "water"}[kind]
 
@@ -303,8 +304,8 @@ def chest_state(facing):
 
 # Designs without a waystone chest, and why. Any other design that finds no cell stops the build.
 EXEMPT = {
-    "sacbe_gate": "the stone stands outside the gate's north wall at the template's edge, facing the wall: every "
-                  "cell beside it is a possible arrival cell, a wall, or open ground the template does not define",
+    "sacbe_gate": "the stone closes a narrow causeway behind the gate: the only cell left for a chest is the middle "
+                  "of the gateway itself",
 }
 
 

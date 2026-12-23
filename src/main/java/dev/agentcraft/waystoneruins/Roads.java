@@ -1,11 +1,9 @@
 package dev.agentcraft.waystoneruins;
 
 import dev.agentcraft.waystoneruins.protect.WaystoneProtection;
-import java.util.*;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.waystones.api.WaystoneTeleportEvent;
 import net.blay09.mods.waystones.api.WaystoneOrigin;
-import net.blay09.mods.waystones.api.WaystonesAPI;
 import net.blay09.mods.waystones.block.WaystoneBlockBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -13,12 +11,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BrushableBlock;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
-import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -65,29 +60,6 @@ public final class Roads {
     static boolean chart(ItemStack stack) {
         return stack.m_150930_(Items.f_42516_) && stack.m_41783_()!=null && "chart".equals(stack.m_41783_().m_128461_("Voyage"));
     }
-    static ItemStack map(ServerLevel level,BlockPos dest) {
-        ItemStack result = MapItem.m_42886_(level,dest.m_123341_(),dest.m_123343_(),(byte)2,true,true);
-        MapItemSavedData.m_77925_(result,dest,"+",MapDecoration.Type.RED_X);
-        result.m_41714_(Component.m_237113_("Lost Road  /  X "+dest.m_123341_()+"  Z "+dest.m_123343_()));
-        return result;
-    }
-    static void survey(ServerPlayer p,ServerLevel l,BlockPos here,ItemStack paper) {
-        // Read registered stones, never call /locate or resolve a chunk remotely.
-        var known = new HashSet<UUID>();
-        for (var w : WaystonesAPI.getActivatedWaystones(p)) known.add(w.getWaystoneUid());
-        var next = WaystonesAPI.getAllWaystones(p.m_20194_())
-            .filter(w -> w.isValid() && w.getOrigin()==WaystoneOrigin.DUNGEON && l.m_46472_().equals(w.getDimension()))
-            .filter(w -> !known.contains(w.getWaystoneUid()) && w.getPos()!=null && w.getPos().m_123331_(here)>96*96)
-            .min(Comparator.comparingDouble(w -> w.getPos().m_123331_(here)));
-        if (next.isEmpty()) {
-            say(p,"The ink stays pale. Try again after another crossing has been surveyed in this dimension.");
-            return;
-        }
-        var result = map(l,next.get().getPos());
-        paper.m_41774_(1);
-        if (!p.m_36356_(result)) p.m_36176_(result,false);
-    }
-
     @SubscribeEvent
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.m_5833_()) return;
@@ -99,7 +71,7 @@ public final class Roads {
             say(player,"Something wooden rings beneath the stone.");
         } else if (chart(stack) && l.m_8055_(pos).m_60734_() instanceof WaystoneBlockBase &&
                    WaystoneProtection.insideRuin(l,pos)) {
-            survey(player,l,pos,stack);
+            Charts.survey(player,l,pos);
         } else return;
         event.setCanceled(true);
     }
