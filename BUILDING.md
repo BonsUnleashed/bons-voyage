@@ -1,7 +1,7 @@
-# Building Bons Voyage 1.21.0-beta.3
+# Building Bons Voyage 1.21.0
 
 Build the Forge jar first. On Windows, use JDK 21 and Python 3.11 or newer. The dependency
-versions used for the beta are listed in README.md. Both targets share the same structure
+versions used are listed in README.md. Both targets share the same structure
 generator. The change list in decisions.json selects the nine revised sites by exact ID.
 The remove list names the four retired sites. The generation exclusions are defined in
 gen/build.py.
@@ -20,6 +20,10 @@ The result is in dist-neo. The port script verifies the dependency hashes, trans
 shared Java sources, and converts the resources for Minecraft 1.21.1. The source archive
 contains no game files or dependency jars.
 
+`port/extra/` holds the one class only this build needs. Lithostitched wraps every structure with a spawn
+condition, and the wrapper has no number in the structure registry. Minecraft 1.21.1 looks structures up by
+that number, so its own location check never finds a ruin. The advancements ask `waystone_ruins:in_ruin` instead.
+
 ## Forge 1.20.1
 
 Use Python 3.11 or newer and JDK 17 or newer. The recorded reproducibility checks
@@ -32,8 +36,8 @@ included here.
 python build_release.py --server "/path/to/forge-server" --jdk "/path/to/jdk"
 ```
 
-The output is `dist/waystone_ruins-1.21.0-beta.3.jar`. The generator's intermediate
-`waystone_ruins-1.21.0-beta.3-data.jar` contains data only; ship the combined jar.
+The output is `dist/waystone_ruins-1.21.0.jar`. The generator's intermediate
+`waystone_ruins-1.21.0-data.jar` contains data only; ship the combined jar.
 Compilation uses the Forge server's installed SRG libraries. Use the combined file for the port.
 
 ```text
@@ -107,7 +111,7 @@ byte-identical.
 - Every part of the rule is a pure function of the seed and the terrain, so the order in which the parts are looked
   at cannot change an answer. `ClaimedSpread.baseAccepts` is the vanilla random_spread answer without the claim.
 
-More ruins, charts and switches (1.21.0-beta.3):
+More ruins, charts and switches (1.21.0):
 
 - `gen/arrivals.py` works out where Waystones sets a traveller down beside each stone and opens that spot. The build
   fails when a template with a stone has a solid block there.

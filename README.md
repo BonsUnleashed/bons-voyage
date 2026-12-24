@@ -8,9 +8,7 @@ The Waybuilders are gone. Their waystones still work.
 
 ![A sandstone step pyramid on a beach at sunset, the sun behind its gateway and the waystone inside it](media/step-pyramid-sunset.webp)
 
-**[Try the 1.21.0 beta](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.21.0-beta.3)** for Forge 1.20.1 or NeoForge 1.21.1
-
-**[Download stable 1.20.0](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.20.0)** for Minecraft 1.20.1 Forge · [Changelog](CHANGELOG.md) · [Build from source](BUILDING.md) · [Watch the trailer](https://github.com/BonsUnleashed/bons-voyage/releases/download/v1.19.3/bons-voyage-trailer.mp4) (103 s, in a 500-mod pack with shaders)
+**[Download 1.21.0](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.21.0)** for Minecraft 1.20.1 (Forge) and 1.21.1 (NeoForge) · [Changelog](CHANGELOG.md) · [Build from source](BUILDING.md) · [Watch the trailer](https://github.com/BonsUnleashed/bons-voyage/releases/download/v1.19.3/bons-voyage-trailer.mp4) (103 s, in a 500-mod pack with shaders)
 
 Requires Waystones, Balm and Lithostitched. Free, MIT licensed, client and server. Also on CurseForge and Modrinth.
 
@@ -28,15 +26,15 @@ on the sea floor, in the Nether and in the End.
   dressed for six kinds of country: temperate, mossy, sandy, frozen, cherry and badlands.
 - **Grand temples.** Great halls, colonnades, pyramids and courts, with hidden rooms
   behind seals, hatches and weak walls.
-- **Crypts.** Four underground families: deep, lush, dripstone and sculk. The beta adds eleven new layouts,
+- **Crypts.** Four underground families: deep, lush, dripstone and sculk. Eleven layouts are new in 1.21.0,
   among them a walled garden, a cistern and a hall of stone organ pipes.
 - **Sunken and drowned ruins** on ocean floors and river beds.
 - **The great dungeons.** The biggest site of each school, with the deepest vaults and
   the only monster spawners in the mod.
-- **Nether and End ruins**, named in tongues of their own. In the beta each of the five Nether lands has a ruin
+- **Nether and End ruins**, named in tongues of their own. Each of the five Nether lands has a ruin
   of its own, and End ruins also stand in End biomes added by other mods.
 - **The Origin.** The First Waystone, about one in every 1,900-block square of the Overworld.
-- **In the 1.21.0 beta:** sealed toll offices beside some of the larger ruins, a few old expedition
+- **Small finds.** Sealed toll offices beside some of the larger ruins, a few old expedition
   books, and charts that turn into a map to a ruin you have not used yet.
 
 ## Five schools
@@ -69,7 +67,7 @@ Seven advancements mark the way, from the first traces to Where the Way Began.
 ## Installation
 
 Choose a single build for your Minecraft version. Install it and all three matching
-dependencies on both the client and server. Both new builds are in beta.
+dependencies on both the client and server.
 
 | Required mod | Forge 47.4.16+ on 1.20.1 | NeoForge 21.1.252+ on 1.21.1 | Download |
 |---|---|---|---|
@@ -98,15 +96,15 @@ companion is included now, so do not install it separately.
 - **Modded biomes are covered.** The biome lists name more than 400 biomes from over
   twenty biome mods, including Terralith, Biomes O' Plenty, Regions Unexplored,
   Oh The Biomes We've Gone, Atmospheric and Better End, with Forge biome tags as the fallback.
-- **Leave out what you don't like.** In the beta, the `[ruins]` section of `config/bons_voyage-common.toml` has one
+- **Leave out what you don't like.** The `[ruins]` section of `config/bons_voyage-common.toml` has one
   switch for each culture and kind of ruin, and a list for single ruins.
-- **Placement checks.** The beta does less work to keep ruins apart while the world generates.
+- **Placement checks.** Since 1.21.0 the mod does less work to keep ruins apart while the world generates.
 - **Lighter site checks (1.19.3).** A ruin checks the ground at fewer points while it
   looks for a site, about half as many in fresh terrain, and sits as flat as before.
 - **Removable.** Ruins already generated stay as ordinary blocks and their waystones
   keep working. The mod adds no items, blocks or dimensions.
 - The mod id is `waystone_ruins`. 195 structures take part in generation; four
-  older IDs stay registered so existing worlds load. The beta’s 589 templates include
+  older IDs stay registered so existing worlds load. The 589 templates include
   variants, mirrored copies and attached pieces.
 
 ## Credits
@@ -126,7 +124,7 @@ contributors for the world-generation library. Bons Voyage is an independent add
 | ![The Ishtar Gate below a striped mesa at golden hour](media/ishtar-gate-mesa.webp) | ![A sandstone temple below red cliffs](media/temple-of-ra-cliffs.webp) |
 | ![A round stone tower in snow below white peaks, blossom around it](media/broch-peaks.webp) | ![Sunbeams on the white marble of a nymphaeum](media/nymphaeum-walk.webp) |
 
-New in the 1.21.0 beta:
+New in 1.21.0:
 
 | | |
 |---|---|

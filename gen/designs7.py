@@ -1,6 +1,6 @@
-"""1.21.0-beta.3: one ruin for each kind of Nether biome, standing on the Nether floor.
+"""1.21.0: one ruin for each kind of Nether biome, standing on the Nether floor.
 
-Up to beta.2 every Nether ruin could appear in every Nether biome, and all but two were closed rooms sunk into the
+Before 1.21.0 every Nether ruin could appear in every Nether biome, and all but two were closed rooms sunk into the
 netherrack. These five stand in the open and are built from what grows or cools around them:
   nether wastes     ember_kilns     the brickworks: beehive kilns round a yard
   crimson forest    crimson_lodge   a timber hall, half eaten by wart

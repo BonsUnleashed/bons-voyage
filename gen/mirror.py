@@ -1,4 +1,4 @@
-"""1.21.0-beta.3: a second, mirrored copy of ruins that had only one layout.
+"""1.21.0: a second, mirrored copy of ruins that had only one layout.
 
 Minecraft already turns a ruin in four directions; the mirrored copy adds the four it cannot reach by turning.
 Designs that weather at random are also weathered anew (another seed), so the two copies crumble differently.

@@ -1,4 +1,4 @@
-"""1.21.0-beta.3: free arrivals, mirrored copies, extra layouts, Nether and End biomes, and the config switches."""
+"""1.21.0: free arrivals, mirrored copies, extra layouts, Nether and End biomes, and the config switches."""
 import json
 import re
 import tempfile

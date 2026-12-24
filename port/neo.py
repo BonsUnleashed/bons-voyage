@@ -40,7 +40,7 @@ def convert(s):
         s=s.replace(a,b)
     return re.sub(r', bus = EventBusSubscriber.Bus.(GAME|MOD)', '',s)
 def metadata(s):
-    for a,b in [('loaderVersion="[47,)"','loaderVersion="[4,)"'),('mandatory=true','type="required"'),('modId="forge"','modId="neoforge"'),('[47.4.16,)','[21.1.252,)'),('[1.20.1]','[1.21.1]'),('[14.1.21,)','[21.1.48,)'),('[7.3.44,)','[21.0.68,)'),('version="1.21.0-beta.3"','version="1.21.0-beta.3+mc1.21.1"')]:
+    for a,b in [('loaderVersion="[47,)"','loaderVersion="[4,)"'),('mandatory=true','type="required"'),('modId="forge"','modId="neoforge"'),('[47.4.16,)','[21.1.252,)'),('[1.20.1]','[1.21.1]'),('[14.1.21,)','[21.1.48,)'),('[7.3.44,)','[21.0.68,)'),('version="1.21.0"','version="1.21.0+mc1.21.1"')]:
         s=s.replace(a,b)
     return s
 
@@ -48,6 +48,13 @@ def convert_json(v):
     if isinstance(v,list):return [convert_json(e) for e in v]
     if not isinstance(v,dict):return v
     v={k:convert_json(e) for k,e in v.items()}
+    if v.get('condition')=='minecraft:entity_properties' and list(v['predicate'].get('location',()))==['structures']:
+        # the game's own check cannot see a ruin that Lithostitched has wrapped: port/extra/.../InRuin.java
+        assert list(v['predicate'])==['location'] and v['entity']=='this',v
+        return {'condition':'waystone_ruins:in_ruin','ruin':v['predicate']['location']['structures']}
+    if v.get('condition')=='minecraft:location_check' and 'structures' in v['predicate']:
+        return {'condition':'minecraft:all_of','terms':[{'condition':'waystone_ruins:in_ruin','ruin':v['predicate'].pop('structures')},v]}
+    if v.get('trigger')=='minecraft:item_used_on_block':v['trigger']='minecraft:any_block_use'    # 1.21.1 no longer counts a plain click as an item use
     if v.get('type')=='player' and 'advancements' in v:v['type']='minecraft:player'
     if v.get('type')=='minecraft:loot_table' and 'name' in v:v['value']=v.pop('name')
     if 'icon' in v and 'item' in v['icon']:v['icon']['id']=v['icon'].pop('item')
@@ -75,7 +82,9 @@ def entries(z):
             blob=json.dumps({'pack':{'description':'Bons Voyage','pack_format':48}}).encode()
         elif n.endswith('.json'):
             v=json.loads(blob)
-            if '/advancements/' in n or '/loot_tables/' in n:v=convert_json(v)
+            if '/advancements/' in n or '/loot_tables/' in n:
+                v=convert_json(v)
+                assert '"structures":' not in json.dumps(v),n
             if '/lithostitched/worldgen_modifier/' in n and 'structure' in v:
                 v['structures']=v.pop('structure')
             if '/tags/worldgen/biome/' in n:
@@ -94,9 +103,12 @@ def build(src,forge,libs,binpath,out):
     for f in (src/'src/main/java').rglob('*.java'):
         t=dst/'src'/f.relative_to(src/'src/main/java'); t.parent.mkdir(exist_ok=True,parents=True)
         s=convert(f.read_text(encoding='utf8'))
-        extra=P/'port/extra'/t.name
-        if extra.exists():s=extra.read_text(encoding='utf8')
         t.write_text(s,encoding='utf8')
+        files.append(str(t))
+    for f in (P/'port/extra').rglob('*.java'):
+        t=dst/'src'/f.relative_to(P/'port/extra'); t.parent.mkdir(exist_ok=True,parents=True)
+        assert not t.exists(),t
+        shutil.copyfile(f,t)
         files.append(str(t))
     mods=metadata((src/'mods.toml').read_text(encoding='utf8'))
     jars=sorted(libs.rglob('*.jar'),key=lambda p:(0 if p.name.endswith('-server.jar') else 1 if p.name.endswith('-universal.jar') else 2,str(p)))
@@ -117,7 +129,7 @@ def build(src,forge,libs,binpath,out):
     with zipfile.ZipFile(forge) as z: allfiles=entries(z)
     allfiles['META-INF/neoforge.mods.toml']=mods.encode()
     for f in classes.rglob('*.class'):allfiles[f.relative_to(classes).as_posix()]=f.read_bytes()
-    target=out/'waystone_ruins-neoforge-1.21.0-beta.3+mc1.21.1.jar'
+    target=out/'waystone_ruins-neoforge-1.21.0+mc1.21.1.jar'
     with zipfile.ZipFile(target,'w') as z:
         for n,b in sorted(allfiles.items()):z.writestr(zipfile.ZipInfo(n,(2026,12,19,0,0,0)),b,zipfile.ZIP_DEFLATED)
     print('NEO',hashlib.sha256(target.read_bytes()).hexdigest(),flush=True)

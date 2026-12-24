@@ -335,7 +335,7 @@ THEMES = {
         "hanging_light": "minecraft:sea_lantern",
         "top_dress": None,
     },
-    # 1.21.0-beta.3: the ruins that stand on the Nether floor (designs7.py)
+    # 1.21.0: the ruins that stand on the Nether floor (designs7.py)
     "nether_wastes": {
         "waystone": "waystones:waystone",
         "brick": _w(("minecraft:nether_bricks", 6), ("minecraft:cracked_nether_bricks", 3), ("minecraft:red_nether_bricks", 1)),

@@ -41,7 +41,7 @@ NETHER = dict(NETHER, **d2.NETHER2, **d3.NETHER3)
 END = dict(END, **d2.END2, **d3.END3)
 DEFAULT_GRAND_EXTRA = dict(d3.DEFAULT_GRAND3)
 
-VERSION = "1.21.0-beta.3"
+VERSION = "1.21.0"
 NS = "waystone_ruins"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGE = os.path.join(ROOT, "stage")
@@ -51,7 +51,7 @@ SATELLITE_THEMES = ["default", "mossy", "sandy", "frozen", "red",
                     "egyptian", "greek", "babylon", "viking", "mayan", "cherry"]
 
 SILHOUETTE_VARIANTS = set(SMALL) | {"stoa", "nymphaeum"}
-# 1.21.0-beta.3: the small shapes of the sunken and End ruins get their two extra silhouettes as well.
+# 1.21.0: the small shapes of the sunken and End ruins get their two extra silhouettes as well.
 SILHOUETTE_VARIANTS |= {d for d, fn in {**SUNKEN, **END}.items() if fn in SMALL.values()}
 # Everything else outside the crypts, the river shrines, the great dungeons and the origin gets a mirrored copy.
 MIRROR_SEED = {None: 5, "spring_house": 6}      # seed 5 drops a stone outside the old footprint
@@ -152,7 +152,7 @@ CULTURE_TAG = {"egyptian": "school_egyptian", "greek": "school_greek",
                "viking": "school_viking", "mayan": "school_mayan",
                "end": "theme_end", **{t: "theme_nether" for t in NETHER_THEMES}}
 
-# 1.21.0-beta.3: the config switches (java .../ruins/RuinSwitches.GROUPS) that cover a ruin.
+# 1.21.0: the config switches (java .../ruins/RuinSwitches.GROUPS) that cover a ruin.
 CULTURE_GROUP = {"egyptian": "egyptian", "greek": "greek", "cherry": "greek", "babylon": "babylonian",
                  "viking": "norse_and_celtic", "mayan": "mayan_and_aztec", "end": "end",
                  **{t: "nether" for t in NETHER_THEMES}}
@@ -202,7 +202,7 @@ BIOME_TAGS = {
     "dripstone": ["minecraft:dripstone_caves"],
     "sculk": ["minecraft:deep_dark"],
     "nether": ["#minecraft:is_nether"],
-    # 1.21.0-beta.3: one tag per kind of Nether land; the general ruins keep every Nether biome.
+    # 1.21.0: one tag per kind of Nether land; the general ruins keep every Nether biome.
     "nether_wastes": ["minecraft:nether_wastes"] + [opt(b) for b in (
         "biomesoplenty:erupting_inferno", "biomesoplenty:visceral_heap", "incendium:infernal_dunes", "incendium:quartz_flats",
         "incendium:toxic_heap", "regions_unexplored:infernal_holt", "regions_unexplored:redstone_abyss")],
@@ -212,7 +212,7 @@ BIOME_TAGS = {
     "basalt": ["minecraft:basalt_deltas"] + [opt(b) for b in (
         "incendium:volcanic_deltas", "incendium:ash_barrens", "incendium:withered_forest", "biomesoplenty:crystalline_chasm",
         "biomesoplenty:withered_abyss", "regions_unexplored:blackstone_basin")],
-    # 1.21.0-beta.3: every End biome, modded ones included, without the dragon's island, the small islands and the caves.
+    # 1.21.0: every End biome, modded ones included, without the dragon's island, the small islands and the caves.
     "end": ["#minecraft:is_end", opt("#forge:is_end")],
     "drowned": ["#minecraft:is_river"],
 }
@@ -246,7 +246,7 @@ THEME_TAG = {"default": "default", "mossy": "mossy", "sandy": "sandy",
              "egyptian": "sandy", "greek": "default", "babylon": "red",
              "viking": "frozen", "mayan": "mossy",
              **{t: t for t in NETHER_THEMES}}
-# 1.21.0-beta.3: older Nether ruins that belong to one kind of land.
+# 1.21.0: older Nether ruins that belong to one kind of land.
 NETHER_HOME = {"soul_forge": "soul", "bone_vault": "soul", "basalt_span": "basalt",
                "ash_examination_court_nether": "nether_wastes", "basalt_transfer_citadel_nether": "basalt"}
 # Shares within the Nether set (1 unless listed): in each kind of land its own ruins get about half of the places.
@@ -379,7 +379,7 @@ def structure_json(sid, tag_key, kind, size=1, heights=None, theme=None, ground=
         "use_expansion_hack": False,
     }
     if kind == "nether_floor":
-        # 1.21.0-beta.3: the Nether has no usable heightmap, so this type looks for a floor itself (java .../ruins/NetherFloor).
+        # 1.21.0: the Nether has no usable heightmap, so this type looks for a floor itself (java .../ruins/NetherFloor).
         for key in ("size", "max_distance_from_center", "use_expansion_hack"):
             del j[key]
         j.update(type=f"{NS}:nether_floor", step=NETHER_STEP, terrain_adaptation="none", ground=ground,
@@ -534,7 +534,7 @@ def site_radius(size):
     return ((half_width + 2 + 3) // 4) * 4
 
 
-# 1.21.0-beta.3: the lowest ground an End ruin accepts. In the void every column has the same height (the bottom of
+# 1.21.0: the lowest ground an End ruin accepts. In the void every column has the same height (the bottom of
 # the world), which the relative rule below takes for perfectly level ground. Islands lie far above this.
 END_LAND = 16
 
@@ -874,7 +874,7 @@ def add_waystone_chest(b, kind, theme, ground, audit, surface=None):
 
 
 def flip(b, ground, surface, audit=True):
-    """1.21.0-beta.3: the mirrored copy of a finished build (mirror.py), checked again as it will stand."""
+    """1.21.0: the mirrored copy of a finished build (mirror.py), checked again as it will stand."""
     from mirror import apply as mirror_build
     mirror_build(b)
     if audit:
@@ -943,7 +943,7 @@ def build_template(dname, fn, theme, kind, struct_dir, expect_waystone=True,
     polish_content(b)
     if expect_waystone:
         from arrivals import apply as open_landing
-        # 1.21.0-beta.3: free space in front of every stone
+        # 1.21.0: free space in front of every stone
         open_landing(b, "nether_floor" if theme in d7.NETHER_FLOOR else kind)
         add_waystone_chest(b, kind, theme, ground,
                            audit=kind == "surface" or (kind == "cave" and getattr(b, "rooms", ())))
@@ -1029,7 +1029,7 @@ def main():
                         summary.append((vsid, *vstats))
                         assert vroot["_ground_level"] == root["_ground_level"], f"{vsid}: variant floor differs"
                         site_size = [max(a, b) for a, b in zip(site_size, vroot["size"])]
-                for lfn in d6.LAYOUTS.get((theme, dname), ()):         # 1.21.0-beta.3: other rooms in the same pool
+                for lfn in d6.LAYOUTS.get((theme, dname), ()):         # 1.21.0: other rooms in the same pool
                     lsid, lroot, lstats = build_template(lfn.__name__, lfn, theme, kind, struct_dir)
                     check_spawners(lsid, lroot, set_name)
                     pool_sids.append(lsid)
@@ -1123,7 +1123,7 @@ def main():
         root = validate_nbt(os.path.join(struct_dir, sid + '.nbt'), sid, max_size=(80, 48, 80))
         check_spawners(sid, root, row['set'])
         pool_sids = [sid]
-        if not row['set'].startswith('mega_'):      # 1.21.0-beta.3: and its mirrored copy
+        if not row['set'].startswith('mega_'):      # 1.21.0: and its mirrored copy
             flip(b, 2, True)
             pool_sids.append(sid + '_m')
             summary.append((sid + '_m', *b.emit(os.path.join(struct_dir, sid + '_m.nbt'))))

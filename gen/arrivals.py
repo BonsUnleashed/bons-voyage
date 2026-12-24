@@ -1,4 +1,4 @@
-"""1.21.0-beta.3: open space in front of every waystone, at build time.
+"""1.21.0: open space in front of every waystone, at build time.
 
 Waystones puts an arriving player in front of the stone, one and a half blocks above its base. The body then
 reaches from +1.5 to +3.3, so the front cell has to be free at levels 1 and 2 and in the lower part of level 3

@@ -1,4 +1,55 @@
-## Bons Voyage 1.21.0-beta.3
+## Bons Voyage 1.21.0
+
+More to find in the Nether, in the End, underground and on the surface. Charts can lead you to ruins nobody has seen yet, you can switch off the ruins you don't like, and there is a build for Minecraft 1.21.1.
+
+### New ruins
+
+- **A ruin for each Nether land.** Ember kilns in the nether wastes, a lodge in the crimson forest, a grove in the warped forest, a nave of ribs in the soul sand valley and a court of columns in the basalt deltas. Five older Nether ruins now keep to the land that suits them.
+- **Modded End biomes.** End ruins can now appear in End biomes added by other mods.
+- **Eleven new underground layouts.** A walled garden and an overgrown conservatory in lush caves, a hall of stone organ pipes in dripstone caves, a silent hall in the deep dark, and several cisterns, vaults and crypts.
+- **Three new ruins on the river bed.** Stepping piers, a broken bridge and half a round chapel, all under water.
+- **Nine ruins with new layouts.** The Heartlands and Frostlands barrows, five courtyard sanctums, the Court of the Common Exchange and the Belfry of the Lost Signal.
+- **Toll offices.** Small sealed rooms beside some of the larger ruins, with the same kind of loot as the other hidden rooms.
+- **More variety on the surface.** Most ruins that came in one shape now have a mirrored copy, weathered differently.
+
+### On the road
+
+- **Charts.** Use a Chart of the Lost Roads on the waystone of a ruin and it becomes a map to the nearest one you haven't activated, even in land that hasn't been generated yet, up to 6,000 blocks away. The search runs in the background for a few seconds. You keep the chart if it finds nothing.
+- **Expedition books.** Five short accounts that turn up in chests. A few mention where to look for a hidden room.
+- **Knock on the floor.** Inside a ruin, sneak and use a brush on the paving. You hear it when there is a ladder, chest or barrel below.
+- **Safer arrivals.** Blocked spots in front of waystones have been cleared. If something still stands in the way, you land on clear ground beside it.
+
+### Better placement
+
+- **Nether ruins stand on the ground.** The new ones, and the two largest older ones, look for a real floor with enough room above it.
+- **Fortresses no longer fill Nether ruins.** A fortress built over a ruin ran its supports down through the rooms and could wall in the waystone. Ruins are now built after it.
+- **The Basalt Transfer Citadel can be found.** Its rule for flat ground was so strict that this dungeon never turned up in our tests.
+- **End ruins need land.** Ruins could hang in the void between islands, cut off and without a waystone. That no longer happens in newly generated chunks.
+- **Better footing.** Foundations reach down over short gaps, and ruins leave existing containers and portals alone.
+- **Lighter world generation.** The checks that keep ruins apart do less work.
+
+### Settings
+
+- **Choose your ruins.** The new `[ruins]` section in `config/bons_voyage-common.toml` has a switch for each culture and kind of ruin. Single ruins can go in the `disabled` list.
+
+### Updating
+
+Replace the file. Ruins you have already found stay as they are, and new ones appear in newly generated chunks. Back up your world before changing mods.
+
+If you played one of the betas: on Minecraft 1.21.1, the advancements for finding ruins now work. Nothing else changed since beta 3.
+
+### Choose one file
+
+| Minecraft | Loader | Waystones | Balm | Lithostitched |
+|---|---|---|---|---|
+| 1.20.1 | Forge 47.4.16+ | 14.1.21+ | 7.3.44+ | 1.4.11+ |
+| 1.21.1 | NeoForge 21.1.252+ | 21.1.48+ | 21.0.68+ | 1.4.11+ |
+
+Install the matching file and all three dependencies on the client and server.
+
+Developed with AI assistance. See NOTICE.md for attribution.
+
+# Bons Voyage 1.21.0-beta.3
 
 More to find in the Nether, in the End and underground. Charts can lead you to ruins nobody has seen yet, and you can switch off the ruins you don't like.
 

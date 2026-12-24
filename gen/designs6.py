@@ -1,6 +1,6 @@
-"""1.21.0-beta.3: more layouts for the underground and river ruins.
+"""1.21.0: more layouts for the underground and river ruins.
 
-Up to beta.2 every cave type repeated the same four box-shaped rooms and rivers had one shrine. These layouts join the
+Before 1.21.0 every cave type repeated the same four box-shaped rooms and rivers had one shrine. These layouts join the
 EXISTING template pools (LAYOUTS below), so no structure id, structure set, spacing or height range changes: a crypt is
 as common as before, it only looks different more often. Each layout stays inside the envelope of the room it can
 stand in for, and like the older crypts it holds pots and brushable gravel but no loot chest.
