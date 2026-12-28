@@ -41,7 +41,7 @@ NETHER = dict(NETHER, **d2.NETHER2, **d3.NETHER3)
 END = dict(END, **d2.END2, **d3.END3)
 DEFAULT_GRAND_EXTRA = dict(d3.DEFAULT_GRAND3)
 
-VERSION = "1.21.0"
+VERSION = "1.22.1"
 NS = "waystone_ruins"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGE = os.path.join(ROOT, "stage")
@@ -256,7 +256,7 @@ WEIGHTS = {"ember_kilns": 4, "crimson_lodge": 5, "warped_grove": 5, "rib_nave": 
 PROCESSORS = {
     "default": [("minecraft:stone_bricks", [(0.15, "minecraft:cracked_stone_bricks"), (0.12, "minecraft:mossy_stone_bricks")]),
                 ("minecraft:cobblestone", [(0.18, "minecraft:mossy_cobblestone")]),
-                ("minecraft:cobblestone_wall", [(0.10, "minecraft:air"), (0.15, "minecraft:mossy_cobblestone_wall")])],
+                ("minecraft:cobblestone_wall", [(0.10, "minecraft:air")])],
     "mossy": [("minecraft:stone_bricks", [(0.30, "minecraft:mossy_stone_bricks")]),
               ("minecraft:cobblestone", [(0.30, "minecraft:mossy_cobblestone")]),
               ("minecraft:mossy_stone_bricks", [(0.08, "minecraft:cracked_stone_bricks")])],
@@ -949,6 +949,8 @@ def build_template(dname, fn, theme, kind, struct_dir, expect_waystone=True,
                            audit=kind == "surface" or (kind == "cave" and getattr(b, "rooms", ())))
     if mirror:
         flip(b, ground, kind == "surface", audit=kind == "surface" or bool(getattr(b, "rooms", ())))
+    from finish import apply as finish
+    finish(b, sid, b.ground_y, weathered=True, wet=kind == "water")                 # 1.22.1: joined, supported and settled
     size, npal, nblocks = b.emit(os.path.join(struct_dir, f"{sid}.nbt"))
     if expect_waystone:
         note_waystone_chest(sid, b, kind, theme)
@@ -1116,6 +1118,8 @@ def main():
         from arrivals import apply as open_landing
         open_landing(b, 'cave' if theme == 'nether' else 'surface')
         add_waystone_chest(b, SETS[row['set']]['kind'], theme, 2, audit=True, surface=True)
+        from finish import apply as finish
+        finish(b, sid, 2)
         stats = b.emit(os.path.join(struct_dir, sid + '.nbt'))
         note_waystone_chest(sid, b, SETS[row['set']]['kind'], theme)
         record = dict(emittedOrigin=b.emitted_origin, addedRooms=b.added_rooms, additionalSecrets=b.additional_secrets,
@@ -1125,6 +1129,7 @@ def main():
         pool_sids = [sid]
         if not row['set'].startswith('mega_'):      # 1.21.0: and its mirrored copy
             flip(b, 2, True)
+            finish(b, sid + '_m', 2)
             pool_sids.append(sid + '_m')
             summary.append((sid + '_m', *b.emit(os.path.join(struct_dir, sid + '_m.nbt'))))
             note_waystone_chest(sid + '_m', b, SETS[row['set']]['kind'], theme)
@@ -1277,7 +1282,7 @@ def main():
 
     jw(os.path.join(STAGE, "pack.mcmeta"),
        {"pack": {"pack_format": 15,
-                 "description": "Waystone Ruins - relics of the civilization that raised the waystones"}})
+                 "description": "Bons Voyage: the ruins of the Waybuilders, each with a working waystone"}})
 
     os.makedirs(os.path.join(STAGE, "META-INF"), exist_ok=True)
     with open(os.path.join(STAGE, "META-INF", "mods.toml"), "w", encoding="utf-8", newline="\n") as f:
@@ -1370,6 +1375,9 @@ side="BOTH"
 
     with open(os.path.join(ROOT, "preview.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(preview_lines))
+
+    from finish import verdict
+    verdict()                                       # 1.22.1: every state in every ruin is the one the game would give it
 
     # Data-only intermediate; build_release.py combines it with the naming class
     # into dist/{NS}-{VERSION}.jar, so the two must never share a file name.

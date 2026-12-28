@@ -1,3 +1,37 @@
+## Bons Voyage 1.22.1
+
+A polish update. Nothing new to find, but the ruins themselves look and hold together better.
+
+### Fixed
+
+- **No more pits around snowy ruins.** Ruins in snowy land dug one-block holes into the ground around them, with snow at the bottom. The ground now stays whole.
+- **Walls join up.** Low stone walls stood as rows of loose posts until you placed a block next to them. They now connect from the start, and so do the corners of some stairs.
+- **No more bare dirt squares.** Ferns and grass around many ruins stood on a square of plain dirt. They grow on grass now, and dead bushes in the desert stand in sand.
+- **Loose stones are gone.** A few ruins had a stone, a beam or a roof corner floating in the air after weathering.
+- **Nothing falls apart when you touch it.** Snow, vines, dripstone, moss, sand and hanging plants that could not hold where they were have been removed or given something to hold on to. Lanterns no longer stand on a path that cannot carry them, and paths no longer turn to dirt under a chest or a step.
+- **Chests open towards you.** In four ruins a chest faced the wall. The optional waystone chests got the same fix.
+- **The falling water at the Mouth of the Underworld falls.** It was a single block of water hanging in the air.
+- **Buried pools stay in their basin.** In two ruins a corridor cut through a basin, and the water would have run down the corridor.
+
+### Changed
+
+- Comments in `config/bons_voyage-common.toml` now use the names of the five schools. Your settings stay as they are.
+
+### Updating
+
+Replace the file. Ruins you have already found stay as they are, and new ones appear in newly generated chunks. Rarity, loot and locations have not changed. Back up your world before changing mods.
+
+### Choose one file
+
+| Minecraft | Loader | Waystones | Balm | Lithostitched |
+|---|---|---|---|---|
+| 1.20.1 | Forge 47.4.16+ | 14.1.21+ | 7.3.44+ | 1.4.11+ |
+| 1.21.1 | NeoForge 21.1.252+ | 21.1.48+ | 21.0.68+ | 1.4.11+ |
+
+Install the matching file and all three dependencies on the client and server.
+
+Developed with AI assistance. See NOTICE.md for attribution.
+
 ## Bons Voyage 1.21.0
 
 More to find in the Nether, in the End, underground and on the surface. Charts can lead you to ruins nobody has seen yet, you can switch off the ruins you don't like, and there is a build for Minecraft 1.21.1.

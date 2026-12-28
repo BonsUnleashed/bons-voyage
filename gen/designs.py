@@ -449,6 +449,8 @@ def mastaba(b):
     b.set(6, 3, 1, "brick")
     b.set(8, 3, 1, "brick")
     b.set(7, 5, 1, "chiseled")
+    for x in (6, 8):                                   # 1.22.1: the door stone rests on both jambs
+        b.set(x, 5, 1, "minecraft:cut_sandstone", protect=True)
     b.pot(6, 3, 6)
     b.suspicious(6, 2, 8)
     b.suspicious(8, 2, 6)

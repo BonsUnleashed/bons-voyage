@@ -311,11 +311,12 @@ def mouth_of_the_underworld(b):
     # ---- L1: waterfall cenote chamber (y15..20)
     room(b, 6, 15, 4, 18, 20, 16, shell="brick")
     b.fill(10, 15, 8, 14, 15, 12, "minecraft:water")
-    b.fill(10, 14, 8, 14, 14, 12, "minecraft:gravel")
-    b.set(12, 19, 10, "minecraft:water")                # the falling thread
+    b.fill(10, 14, 8, 14, 14, 12, "minecraft:mossy_cobblestone")   # 1.22.1: firm, a hall lies below
+    b.set(12, 20, 10, "minecraft:water")                # the falling thread, sprung from the roof
+    b.fill(12, 16, 10, 12, 19, 10, "minecraft:water[level=8]")
     b.pot(7, 16, 5)
     loot_chest(b, 17, 16, 15, facing="north", table=HIDDEN_TREASURY)
-    hidden_light(b, 12, 18, 10, level=9)
+    hidden_light(b, 14, 18, 10, level=9)
     # L1 -> L2: behind a glyph panel
     weak_wall(b, 12, 16, 16, 13, 17, 16, cracked="minecraft:chiseled_stone_bricks")
     passage(b, 12, 16, 15, 12, 17, lining="brick")

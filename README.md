@@ -8,7 +8,7 @@ The Waybuilders are gone. Their waystones still work.
 
 ![A sandstone step pyramid on a beach at sunset, the sun behind its gateway and the waystone inside it](media/step-pyramid-sunset.webp)
 
-**[Download 1.21.0](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.21.0)** for Minecraft 1.20.1 (Forge) and 1.21.1 (NeoForge) · [Changelog](CHANGELOG.md) · [Build from source](BUILDING.md) · [Watch the trailer](https://github.com/BonsUnleashed/bons-voyage/releases/download/v1.19.3/bons-voyage-trailer.mp4) (103 s, in a 500-mod pack with shaders)
+**[Download 1.22.1](https://github.com/BonsUnleashed/bons-voyage/releases/tag/v1.22.1)** for Minecraft 1.20.1 (Forge) and 1.21.1 (NeoForge) · [Changelog](CHANGELOG.md) · [Build from source](BUILDING.md) · [Watch the trailer](https://github.com/BonsUnleashed/bons-voyage/releases/download/v1.19.3/bons-voyage-trailer.mp4) (103 s, in a 500-mod pack with shaders)
 
 Requires Waystones, Balm and Lithostitched. Free, MIT licensed, client and server. Also on CurseForge and Modrinth.
 
@@ -97,7 +97,7 @@ companion is included now, so do not install it separately.
   twenty biome mods, including Terralith, Biomes O' Plenty, Regions Unexplored,
   Oh The Biomes We've Gone, Atmospheric and Better End, with Forge biome tags as the fallback.
 - **Leave out what you don't like.** The `[ruins]` section of `config/bons_voyage-common.toml` has one
-  switch for each culture and kind of ruin, and a list for single ruins.
+  switch for each school and kind of ruin, and a list for single ruins.
 - **Placement checks.** Since 1.21.0 the mod does less work to keep ruins apart while the world generates.
 - **Lighter site checks (1.19.3).** A ruin checks the ground at fewer points while it
   looks for a site, about half as many in fresh terrain, and sits as flat as before.

@@ -89,6 +89,8 @@ def emit(data,themes):
         g=load(key)
         sid='road_archive_'+theme
         b=archive(theme)
+        from finish import apply as finish
+        finish(b, sid, 2)
         b.emit(str(d/'structures'/(sid+'.nbt')))
         assert b.emitted_origin==(0,0,0),b.emitted_origin
         g['elements'].append(dict(weight=1,element=dict(element_type='minecraft:single_pool_element',location=NS+sid,processors=NS+'waystone_chest',projection='rigid')))

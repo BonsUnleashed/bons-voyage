@@ -1,4 +1,4 @@
-# Building Bons Voyage 1.21.0
+# Building Bons Voyage 1.22.1
 
 Build the Forge jar first. On Windows, use JDK 21 and Python 3.11 or newer. The dependency
 versions used are listed in README.md. Both targets share the same structure
@@ -36,8 +36,8 @@ included here.
 python build_release.py --server "/path/to/forge-server" --jdk "/path/to/jdk"
 ```
 
-The output is `dist/waystone_ruins-1.21.0.jar`. The generator's intermediate
-`waystone_ruins-1.21.0-data.jar` contains data only; ship the combined jar.
+The output is `dist/waystone_ruins-1.22.1.jar`. The generator's intermediate
+`waystone_ruins-1.22.1-data.jar` contains data only; ship the combined jar.
 Compilation uses the Forge server's installed SRG libraries. Use the combined file for the port.
 
 ```text
@@ -128,6 +128,18 @@ More ruins, charts and switches (1.21.0):
   off does not keep its neighbours away.
 - `Charts.java` asks the claim rule, on a thread of its own, which candidates near the player generate. It loads no chunks. It reads
   at most 375 chunks around the player and stops after 20 seconds.
+
+Finish pass (1.22.1):
+
+- A jigsaw piece is placed with every block state exactly as stored, and nothing recomputes it. `gen/states.py` holds the
+  game's own rules for states that depend on neighbours: walls, fences, stairs, vines, dripstone, plants, snow, falling
+  blocks. `gen/finish.py` runs last on every ruin and settles it by those rules. It draws no random numbers.
+- The build ends with an error when any template still holds a block the game would change, drop or let fall at the first
+  touch. Gravel plugs in shafts are the one exception: they are meant to fall.
+- `dress_tops` puts snow on what stands above the ground only. It used to cover buried footings too, and those cells dug
+  pits around the ruins in snowy land.
+- The random swap from cobblestone walls to mossy ones is now made in the generator, because a swapped wall lost its sides.
+- No ruin, structure ID, size, chest or placement setting changed. All 589 templates keep their names.
 
 ## License and attribution
 

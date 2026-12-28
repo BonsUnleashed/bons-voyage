@@ -10,6 +10,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import build as release
+import finish
+import states
 import waystone_chest as wc
 from audit_access import build_case, design_cases
 from core import parse_state
@@ -63,7 +65,13 @@ class WaystoneChestTests(unittest.TestCase):
                     (x, y, z), be = next(iter(chests.items()))
                     self.assertEqual(be["LootTable"], wc.MARKER + wc.realm(kind, theme))
                     (wx, wy, wz), facing = wc.find_waystone(b)
-                    self.assertEqual(parse_state(b.blocks[(x, y, z)][0])[1]["facing"], facing)
+                    looks = parse_state(b.blocks[(x, y, z)][0])[1]["facing"]
+                    if looks != facing:            # 1.22.1: only away from a wall, and only towards open space
+                        grid = finish.grid_of(b)
+                        ahead = {d: grid.get(finish.step((x, y, z), d)) for d in (facing, looks)}
+                        self.assertTrue(states.sturdy(ahead[facing], states.OPP[facing]), ahead)
+                        self.assertTrue(ahead[looks] is None and kind == "water"
+                                        or ahead[looks][0] in states.AIR | finish.PLANTS | {"snow", "moss_carpet", "water"}, ahead)
                     self.assertLessEqual(max(abs(x - wx), abs(z - wz)), 2)
                     self.assertIn(y - wy, wc.DROPS)
                     fx, fz = wc.DIRS[facing]
@@ -82,8 +90,12 @@ class WaystoneChestTests(unittest.TestCase):
                         off = build_case(name, fn, theme, kind, folder, **opts)
                     cell = on.waystone_chest
                     be = on.blocks[cell][1]
-                    self.assertEqual({p: v for p, v in on.blocks.items() if p != cell},
-                                     {p: v for p, v in off.blocks.items() if p != cell})
+                    rest = {p: v for p, v in off.blocks.items() if p != cell}
+                    under = finish.step(cell, "down")
+                    was_path = rest.get(under) == ("minecraft:dirt_path", None)
+                    if was_path:                   # a path ends under a chest, so this one block is soil
+                        rest[under] = ("minecraft:coarse_dirt", None)
+                    self.assertEqual({p: v for p, v in on.blocks.items() if p != cell}, rest)
                     if "WasVoid" in be:
                         self.assertNotIn(cell, off.blocks)
                         self.assertIn(kind, ("sunken", "water"))
@@ -91,7 +103,8 @@ class WaystoneChestTests(unittest.TestCase):
                         was = be["WasBlock"]
                         props = was.get("Properties")
                         state = was["Name"] + ("[" + ",".join(f"{k}={v}" for k, v in props.items()) + "]" if props else "")
-                        self.assertEqual(parse_state(off.blocks[cell][0]), parse_state(state))
+                        if not (was_path and off.blocks[cell][0] == "minecraft:air" and was["Name"] == "minecraft:snow"):
+                            self.assertEqual(parse_state(off.blocks[cell][0]), parse_state(state))   # soil holds the snow a path cannot
                         self.assertIsNone(off.blocks[cell][1])
                     else:
                         self.assertEqual(off.blocks[cell], ("minecraft:air", None))

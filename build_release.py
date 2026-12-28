@@ -8,7 +8,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, subprocess, sys, zipfile
 
 ROOT=Path(__file__).resolve().parent
-VERSION='1.21.0'
+VERSION='1.22.1'
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--server',required=True,type=Path);parser.add_argument('--jdk',type=Path)
@@ -35,7 +35,7 @@ def main():
     out=ROOT/'dist'/f'waystone_ruins-{VERSION}.jar'
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
         for n,b in sorted(entries.items()):
-            info=zipfile.ZipInfo(n,(2026,10,9,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,b)
+            info=zipfile.ZipInfo(n,(2026,12,27,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,b)
     with zipfile.ZipFile(out) as z:assert z.testzip() is None
     digest=hashlib.sha256(out.read_bytes()).hexdigest()
     (ROOT/'build/build-result.json').write_text(json.dumps({'version':VERSION,'file':out.name,'sha256':digest,'dependencies':[{'file':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in deps]},indent=2),encoding='utf-8')

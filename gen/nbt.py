@@ -83,48 +83,55 @@ def write_nbt(path, root: dict):
 
 # ---- reader (for validation) ----
 
-def _read_payload(f, ttype):
-    if ttype == TAG_BYTE:
-        return struct.unpack(">b", f.read(1))[0]
-    if ttype == TAG_SHORT:
-        return struct.unpack(">h", f.read(2))[0]
+_SHORT, _INT, _LONG = struct.Struct(">H").unpack_from, struct.Struct(">i").unpack_from, struct.Struct(">q").unpack_from
+
+
+def _read_payload(d, i, ttype):
+    """(value, next offset). Works on the whole decompressed file, one field at a time from a stream took most of a build."""
     if ttype == TAG_INT:
-        return struct.unpack(">i", f.read(4))[0]
-    if ttype == TAG_LONG:
-        return struct.unpack(">q", f.read(8))[0]
-    if ttype == TAG_FLOAT:
-        return struct.unpack(">f", f.read(4))[0]
-    if ttype == TAG_DOUBLE:
-        return struct.unpack(">d", f.read(8))[0]
-    if ttype == TAG_BYTE_ARRAY:
-        n = struct.unpack(">i", f.read(4))[0]
-        return list(f.read(n))
+        return _INT(d, i)[0], i + 4
     if ttype == TAG_STRING:
-        n = struct.unpack(">H", f.read(2))[0]
-        return f.read(n).decode("utf-8")
-    if ttype == TAG_LIST:
-        et, n = struct.unpack(">bi", f.read(5))
-        return [_read_payload(f, et) for _ in range(n)]
+        n = _SHORT(d, i)[0]
+        return d[i + 2:i + 2 + n].decode("utf-8"), i + 2 + n
     if ttype == TAG_COMPOUND:
-        d = {}
+        out = {}
         while True:
-            t = struct.unpack(">b", f.read(1))[0]
+            t = d[i]
+            i += 1
             if t == TAG_END:
-                return d
-            n = struct.unpack(">H", f.read(2))[0]
-            name = f.read(n).decode("utf-8")
-            d[name] = _read_payload(f, t)
-    if ttype in (TAG_INT_ARRAY, TAG_LONG_ARRAY):
-        n = struct.unpack(">i", f.read(4))[0]
-        sz, fmt = (4, ">i") if ttype == TAG_INT_ARRAY else (8, ">q")
-        return [struct.unpack(fmt, f.read(sz))[0] for _ in range(n)]
+                return out, i
+            n = _SHORT(d, i)[0]
+            name = d[i + 2:i + 2 + n].decode("utf-8")
+            out[name], i = _read_payload(d, i + 2 + n, t)
+    if ttype == TAG_LIST:
+        et, n = d[i], _INT(d, i + 1)[0]
+        i += 5
+        if et == TAG_INT:
+            return list(struct.unpack_from(f">{n}i", d, i)), i + 4 * n
+        out = []
+        for _ in range(n):
+            v, i = _read_payload(d, i, et)
+            out.append(v)
+        return out, i
+    if ttype == TAG_BYTE:
+        return struct.unpack_from(">b", d, i)[0], i + 1
+    if ttype == TAG_SHORT:
+        return struct.unpack_from(">h", d, i)[0], i + 2
+    if ttype == TAG_LONG:
+        return _LONG(d, i)[0], i + 8
+    if ttype == TAG_FLOAT:
+        return struct.unpack_from(">f", d, i)[0], i + 4
+    if ttype == TAG_DOUBLE:
+        return struct.unpack_from(">d", d, i)[0], i + 8
+    if ttype in (TAG_BYTE_ARRAY, TAG_INT_ARRAY, TAG_LONG_ARRAY):
+        n, i = _INT(d, i)[0], i + 4
+        size, fmt = {TAG_BYTE_ARRAY: (1, "B"), TAG_INT_ARRAY: (4, "i"), TAG_LONG_ARRAY: (8, "q")}[ttype]
+        return list(struct.unpack_from(f">{n}{fmt}", d, i)), i + size * n
     raise ValueError(f"bad tag type {ttype}")
 
 
 def read_nbt(path):
     with gzip.open(path, "rb") as f:
-        t = struct.unpack(">b", f.read(1))[0]
-        assert t == TAG_COMPOUND, "root must be compound"
-        n = struct.unpack(">H", f.read(2))[0]
-        f.read(n)
-        return _read_payload(f, TAG_COMPOUND)
+        d = f.read()
+    assert d[0] == TAG_COMPOUND, "root must be compound"
+    return _read_payload(d, 3 + _SHORT(d, 1)[0], TAG_COMPOUND)[0]

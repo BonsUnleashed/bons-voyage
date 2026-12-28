@@ -1,11 +1,13 @@
 modLoader="javafml"
 loaderVersion="[47,)"
 license="MIT"
+issueTrackerURL="https://github.com/BonsUnleashed/bons-voyage/issues"
 
 [[mods]]
 modId="waystone_ruins"
-version="1.21.0"
+version="1.22.1"
 displayName="Bons Voyage"
+displayURL="https://github.com/BonsUnleashed/bons-voyage"
 authors="BonsUnleashed"
 credits="Created by Justin (BonsUnleashed) with Claude and OpenAI Codex assistance. Requires Waystones, Balm and Lithostitched."
 description="Discover the ruins of the Waybuilders. Explore ancient temples, uncover hidden chambers, brush for relics, and build a network of working waystone destinations."

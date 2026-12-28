@@ -759,6 +759,7 @@ def stepping_piers(b):
                 b.fill(x + i, 3, z + k, x + i, 2 + h - (i * k if h > 1 else 0), z + k, "brick")
     for x, z in ((4, 0), (4, 8), (0, 4), (8, 4)):
         b.set(x, 3, z, "cobble")
+    b.set(4, 2, 8, "minecraft:mossy_cobblestone", protect=True)   # 1.22.1: the stepping stone stood over a gap in the bed
     b.set(3, 4, 5, "light")
     b.set(5, 4, 3, "light")
     b.suspicious(2, 2, 4)

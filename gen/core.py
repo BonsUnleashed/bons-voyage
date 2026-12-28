@@ -661,6 +661,8 @@ class Build:
         for (x, z), y in tops.items():
             above = (x, y + 1, z)
             if above not in self.blocks and self.rng.random() < prob:
+                if self.ground_y is not None and y + 1 <= self.ground_y:
+                    continue  # 1.22.1: a buried footing; snow down here digs a pit into the natural ground
                 self.blocks[above] = (dress, None)
                 below = self.blocks.get((x, y, z))
                 if below and below[0].startswith("minecraft:grass_block"):

@@ -35,22 +35,22 @@ public final class RuinSwitches {
     private RuinSwitches() {
     }
 
-    /** Config key -> what it covers. A great dungeon belongs to its culture and to great_dungeons. */
+    /** Config key -> what it covers. A great dungeon belongs to its school and to great_dungeons. */
     public static final Map<String, String> GROUPS = new LinkedHashMap<>();
 
     static {
         GROUPS.put("waybuilder", "The plain stone ruins found in every climate, and the Smugglers' Undercroft.");
-        GROUPS.put("egyptian", "Egyptian ruins (deserts).");
-        GROUPS.put("greek", "Greek ruins (temperate land and cherry groves).");
-        GROUPS.put("babylonian", "Sumerian and Babylonian ruins (badlands).");
-        GROUPS.put("norse_and_celtic", "Norse and Celtic ruins (snow).");
-        GROUPS.put("mayan_and_aztec", "Mayan and Aztec ruins (jungles and swamps).");
+        GROUPS.put("egyptian", "The Benben school: deserts and dry coasts.");
+        GROUPS.put("greek", "The Herma school: temperate land and cherry groves.");
+        GROUPS.put("babylonian", "The Kudurru school: badlands and mesas.");
+        GROUPS.put("norse_and_celtic", "The Var\u00f0a school: snowfields, taiga and frozen peaks.");
+        GROUPS.put("mayan_and_aztec", "The Sacbe school: jungles, swamps and rainforests.");
         GROUPS.put("sunken", "Small ruins sunk halfway into the ground.");
         GROUPS.put("river", "Shrines on river beds.");
         GROUPS.put("underground", "Crypts in the four cave types.");
         GROUPS.put("nether", "Nether ruins.");
         GROUPS.put("end", "End ruins.");
-        GROUPS.put("great_dungeons", "The great dungeons of every culture and dimension, and the First Waystone.");
+        GROUPS.put("great_dungeons", "The great dungeons of every school and dimension, and the First Waystone.");
     }
 
     private static final Set<String> KNOWN = ConcurrentHashMap.newKeySet();
